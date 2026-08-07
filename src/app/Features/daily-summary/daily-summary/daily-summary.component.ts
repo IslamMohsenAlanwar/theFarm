@@ -114,7 +114,7 @@ export class DailySummaryComponent {
       new ListColumn({
         field: 'feedConsumed',
         hide: false,
-        header: 'المستهلك (طن)',
+        header: 'المستهلك (كجم)',
       }),
     ];
   }

@@ -37,7 +37,7 @@ export class IncomingStockComponent {
     private fb: FormBuilder,
     private warehouseService: WarehouseService,
     private router: Router,
-  ) {}
+  ) { }
   ngOnInit(): void {
     this.farmId = Number(localStorage.getItem('farmId'));
     this.getDropdowns();
@@ -74,7 +74,7 @@ export class IncomingStockComponent {
           id: [0],
           quantity: [],
           itemId: [],
-          pricePerTon: [],
+          pricePerKg: [],
         }),
       ]),
     });
@@ -100,7 +100,7 @@ export class IncomingStockComponent {
         id: [0],
         itemId: [],
         quantity: [],
-        pricePerTon: [],
+        pricePerKg: [],
       }),
     );
     this.currentItemIndex++;
@@ -115,15 +115,15 @@ export class IncomingStockComponent {
     const rowForm = this.Items.at(this.currentItemIndex);
     if (rowForm) {
       const itemId = rowForm.get('itemId')?.value;
-      const pricePerTon = rowForm.get('pricePerTon')?.value;
+      const pricePerKg = rowForm.get('pricePerKg')?.value;
       const quantity = rowForm.get('quantity')?.value;
 
       return (this.currentItemRowInvalid =
         !itemId ||
         quantity === null ||
         quantity === undefined ||
-        pricePerTon === null ||
-        pricePerTon === undefined);
+        pricePerKg === null ||
+        pricePerKg === undefined);
     }
     return false;
   }

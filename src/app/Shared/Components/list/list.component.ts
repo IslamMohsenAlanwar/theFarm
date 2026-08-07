@@ -17,6 +17,7 @@ export class ListComponent implements OnInit {
   @Input() hasEdit: boolean = true;
   @Input() hasOneEdit: boolean = false;
   @Input() hasDelete: boolean = true;
+  @Input() useRowDeletePermission: boolean = false;
   @Input() hasView: boolean = false;
   @Input() hasPagination: boolean = true;
   @Input() hasBorder: boolean = false;

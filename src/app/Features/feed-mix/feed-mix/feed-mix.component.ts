@@ -47,7 +47,7 @@ export class FeedMixComponent {
       }),
       new ListColumn({
         field: 'totalWeight',
-        header: 'إجمالي الوزن (طن)',
+        header: 'إجمالي الوزن (كجم)',
       }),
       new ListColumn({
         field: 'totalPrice',

@@ -129,7 +129,8 @@
               alt="edit icon"
             />
           </span>
-          <span *ngIf="hasDelete" (click)="onDelete(entity, i)">
+          <span
+          *ngIf="hasDelete &&(!useRowDeletePermission || entity.canDelete === true)"(click)="onDelete(entity, i)">
             <img
               class="cursor-pointer"
               src="assets/images/delete.svg"

@@ -45,4 +45,5 @@
 <app-failed-dialog
   [visible]="showFaildDialog"
   [message]="faildMessage"
+  (onSubmitEvent)="closeFailedDialog()"
 ></app-failed-dialog>

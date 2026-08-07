@@ -109,6 +109,13 @@ const routes: Routes = [
           ),
       },
       {
+        path: 'ready-feed',
+        loadChildren: () =>
+          import('../ready-feed/ready-feed.module').then(
+            (m) => m.ReadyFeedModule
+          ),
+      },
+      {
         path: 'evaluation-items',
         loadChildren: () =>
           import('../evaluation/evaluation.module').then(
@@ -150,4 +157,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class MainLayoutRoutingModule {}
+export class MainLayoutRoutingModule { }

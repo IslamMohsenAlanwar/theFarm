@@ -16,10 +16,15 @@ import { DialogModule } from "primeng/dialog";
 import { ChickenSalesComponent } from './chicken-sales/chicken-sales.component';
 import { ChickenSalesFormComponent } from './chicken-sales-form/chicken-sales-form.component';
 import { EggStockComponent } from './egg-stock/egg-stock.component';
+import { OpeningBalanceComponent } from './opening-balance/opening-balance.component';
+import { LitterSalesComponent } from './litter-sales/litter-sales.component';
+import { LitterSalesFormComponent } from './litter-sales-form/litter-sales-form.component';
+import { WarehouseMovementsComponent } from './warehouse-movements/warehouse-movements.component';
 
 @NgModule({
   declarations: [
     IncomingStockComponent,
+    OpeningBalanceComponent,
     WarehouseComponent,
     WarehouseDetailsComponent,
     EggProductionComponent,
@@ -29,7 +34,10 @@ import { EggStockComponent } from './egg-stock/egg-stock.component';
     WarehouseListingComponent,
     ChickenSalesComponent,
     ChickenSalesFormComponent,
-    EggStockComponent
+    LitterSalesComponent,
+    LitterSalesFormComponent,
+    EggStockComponent,
+    WarehouseMovementsComponent
   ],
   imports: [
     CommonModule,
@@ -38,6 +46,6 @@ import { EggStockComponent } from './egg-stock/egg-stock.component';
     ReactiveFormsModule,
     TableModule,
     DialogModule
-],
+  ],
 })
-export class WarehouseModule {}
+export class WarehouseModule { }

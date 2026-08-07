@@ -69,4 +69,7 @@ export class MainLayoutComponent implements OnInit {
     this.projectName = farm?.name || '';
     window.location.reload();
   }
+  closeFailedDialog() {
+  this.baseService.hideFaildMessageDailoge();
+}
 }

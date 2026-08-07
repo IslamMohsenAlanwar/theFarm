@@ -24,7 +24,7 @@ export class MedicineComponent {
   maxResultCount: number = 7;
   skipCount: number = 0;
   searchReset: boolean = false;
-  constructor(private itemService: ItemsService) {}
+  constructor(private itemService: ItemsService) { }
   ngOnInit(): void {
     this.createForm();
     this.intializeListCoulmns();
@@ -45,7 +45,7 @@ export class MedicineComponent {
         header: 'الاسم',
       }),
       new ListColumn({
-        field: 'pricePerTon',
+        field: 'pricePerKg',
         hide: false,
         header: 'سعر الوحدة',
       }),
@@ -55,7 +55,7 @@ export class MedicineComponent {
     this.form = new FormGroup({
       id: new FormControl(0),
       name: new FormControl(null, Validators.required),
-      pricePerTon: new FormControl(null, Validators.required),
+      pricePerKg: new FormControl(null, Validators.required),
       itemType: new FormControl(2),
     });
   }

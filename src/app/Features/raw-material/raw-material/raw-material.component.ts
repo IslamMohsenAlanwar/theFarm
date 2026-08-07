@@ -24,7 +24,7 @@ export class RawMaterialComponent {
   maxResultCount: number = 7;
   skipCount: number = 0;
   searchReset: boolean = false;
-  constructor(private itemService: ItemsService) {}
+  constructor(private itemService: ItemsService) { }
   ngOnInit(): void {
     this.createForm();
     this.intializeListCoulmns();
@@ -45,7 +45,7 @@ export class RawMaterialComponent {
         header: 'الاسم',
       }),
       new ListColumn({
-        field: 'pricePerTon',
+        field: 'pricePerKg',
         hide: false,
         header: 'سعر الوحدة',
       }),
@@ -55,7 +55,7 @@ export class RawMaterialComponent {
     this.form = new FormGroup({
       id: new FormControl(0),
       name: new FormControl(null, Validators.required),
-      pricePerTon: new FormControl(null, Validators.required),
+      pricePerKg: new FormControl(null, Validators.required),
       itemType: new FormControl(),
     });
   }
@@ -66,10 +66,10 @@ export class RawMaterialComponent {
     this.showForm = true;
   }
   getPage() {
-    this.itemService.getItems(this.maxResultCount,this.skipCount,1).subscribe((response: any) => {
+    this.itemService.getItems(this.maxResultCount, this.skipCount, 1).subscribe((response: any) => {
       this.pageResult.items = response.items;
-      this.pageResult.records=response.totalCount
-      
+      this.pageResult.records = response.totalCount
+
     });
   }
   edit(object: any) {
@@ -96,14 +96,14 @@ export class RawMaterialComponent {
     this.showWarnningDialog = true;
   }
   onPageChanged(event: any) {
-    this.maxResultCount= event.rows;
-    this.skipCount= event.first;
+    this.maxResultCount = event.rows;
+    this.skipCount = event.first;
     this.getPage();
   }
   resetSearch() {
     this.searchReset = true;
     this.searchMode = false;
-    this.skipCount= 0;
+    this.skipCount = 0;
     this.getPage();
   }
   delete(item: any) {

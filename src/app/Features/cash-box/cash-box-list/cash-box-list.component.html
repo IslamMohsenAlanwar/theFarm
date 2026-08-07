@@ -1,38 +1,58 @@
-<div class="flex flex-col gap-4">
-  <div class="flex justify-between items-center">
-    <h1>الخزنة</h1>
+<div
+  class="flex gap-3 w-full justify-end"
+  *ngIf="pageResult.items?.length! > 0"
+>
+  <button
+    type="button"
+    class="submitBtn"
+    (click)="addNewIncomeCash()"
+  >
+    إضافة إيراد
+  </button>
 
-    <div class="flex gap-3" *ngIf="pageResult.items?.length! > 0">
-      <button class="submitBtn" (click)="addNewIncomeCash()">
-        إضافة إيراد
-      </button>
-      <button class="submitBtn" (click)="addNewOutcomeCash()">
-        إضافة مصروف
-      </button>
-      <button class="submitBtn" routerLink="/cash-box/report">
-        تقرير
-        <i class="pi pi-eye"></i>
-      </button>
-    </div>
-  </div>
+  <button
+    type="button"
+    class="submitBtn"
+    (click)="addNewOutcomeCash()"
+  >
+    إضافة مصروف
+  </button>
 
-  <app-list
-    [listColumns]="columns"
-    [pageResult]="pageResult"
-    (pageChange)="onPageChanged($event)"
-    [searchMode]="searchMode"
-    (back)="resetSearch()"
-    noDataImg="nodepartments.svg"
-    noDataMessage="يبدو أنك لم تقم بإضافة أي شئ بعد،  يمكنك البدء بالإضافة  "
-    addButtonText="إضافة مصروف"
-    secondButtonText="إضافة إيراد"
-    [hasSecondBtn]="true"
-    nosearchBtnText="العودة إلى الخزنة"
-    [withAction]="false"
-    (add)="addNewOutcomeCash()"
-    (secondBtnEvent)="addNewIncomeCash()"
-  ></app-list>
+  <button
+    type="button"
+    class="submitBtn"
+    routerLink="/cash-box/report"
+  >
+    تقرير
+    <i class="pi pi-eye"></i>
+  </button>
 </div>
+
+
+<app-list
+  [listColumns]="columns"
+  [pageResult]="pageResult"
+  (pageChange)="onPageChanged($event)"
+  [searchMode]="searchMode"
+  (back)="resetSearch()"
+
+  noDataImg="nodepartments.svg"
+  noDataMessage="يبدو أنك لم تقم بإضافة أي شئ بعد، يمكنك البدء بالإضافة"
+  addButtonText="إضافة مصروف"
+  secondButtonText="إضافة إيراد"
+  [hasSecondBtn]="true"
+  nosearchBtnText="العودة إلى الخزنة"
+
+  [withAction]="true"
+  [hasEdit]="false"
+  [hasDelete]="true"
+  [useRowDeletePermission]="true"
+
+  (delete)="delete($event)"
+  (add)="addNewOutcomeCash()"
+  (secondBtnEvent)="addNewIncomeCash()"
+></app-list>
+
 
 <p-dialog
   header=""
@@ -45,46 +65,102 @@
   <div class="title">
     {{ incomeCashMode ? "إضافة إيراد" : "إضافة مصروف" }}
   </div>
+
   <form [formGroup]="form">
-    <div class="grid grid-cols-12 mt-5">
+    <div class="grid grid-cols-12 gap-3 mt-5">
+
+      <!-- الفئة تظهر في حالة إضافة مصروف فقط -->
+      <div
+        class="col-span-12"
+        *ngIf="!incomeCashMode"
+      >
+        <app-dropdown
+          labelText="الفئة"
+          formControlName="category"
+          [options]="expenseCategoryOptions"
+          placeholder="اختر الفئة"
+        >
+        </app-dropdown>
+      </div>
+
+
+      <!-- القيمة -->
       <div class="col-span-12">
         <app-input
           labelText="القيمة"
           placeholder="أدخل القيمة"
           formControlName="amount"
           inputType="number"
-        ></app-input>
+        >
+        </app-input>
       </div>
+
+
+      <!-- التاريخ -->
       <div class="col-span-12">
         <app-date-input
           labelText="التاريخ"
-          placeholder="أدخل التاريخ"
           formControlName="date"
-        ></app-date-input>
+          placeholder="اختر التاريخ"
+        >
+        </app-date-input>
       </div>
-      <div class="col-span-12 flex flex-col mt-4">
+
+
+      <!-- الوصف -->
+      <div class="col-span-12 flex flex-col gap-2">
         <label>الوصف</label>
+
         <textarea
-          placeholder="ادخل الوصف"
-          cols="12"
+          placeholder="أدخل الوصف"
           rows="3"
           formControlName="notes"
         ></textarea>
       </div>
+
     </div>
   </form>
 
+
+  <!-- أزرار الحفظ والإلغاء -->
   <div class="flex justify-center gap-3 mt-5">
-    <button class="submitBtn" (click)="save()" [disabled]="form.invalid">
-      {{ "حفظ" }}
+
+    <button
+      type="button"
+      class="submitBtn"
+      (click)="save()"
+      [disabled]="form.invalid"
+    >
+      حفظ
     </button>
-    <button class="exitBtn" (click)="showForm = false">إلغاء</button>
+
+    <button
+      type="button"
+      class="exitBtn"
+      (click)="close()"
+    >
+      إلغاء
+    </button>
+
   </div>
 </p-dialog>
 
+
+<!-- تأكيد الحذف -->
+<app-confirmation-delete-dialog
+  message="هل أنت متأكد أنك تريد حذف هذه الحركة؟ سيتم حذفها نهائيًا من الخزنة"
+  [visible]="showConfirmDeleteDialog"
+  (onSubmitEvent)="submitDelete()"
+  (exit)="close()"
+>
+</app-confirmation-delete-dialog>
+
+
+<!-- رسالة النجاح -->
 <app-success-dialog
   [visible]="showSuccessDialog"
   (onSubmitEvent)="backToList()"
   [message]="successMesg"
   btnText="عرض الخزنة"
-></app-success-dialog>
+>
+</app-success-dialog>

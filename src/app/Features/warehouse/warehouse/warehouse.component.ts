@@ -27,13 +27,13 @@ export class WarehouseComponent {
   maxResultCount: number = 7;
   skipCount: number = 0;
   searchReset: boolean = false;
-  warehouseData:any[]=[]
-  searchText=''
+  warehouseData: any[] = []
+  searchText = ''
   constructor(
     private warehouseService: WarehouseService,
     private router: Router,
-    private lookupService:LookupService
-  ) {}
+    private lookupService: LookupService
+  ) { }
   ngOnInit(): void {
     this.intializeListCoulmns();
     this.getPage();
@@ -55,14 +55,14 @@ export class WarehouseComponent {
       new ListColumn({
         field: 'quantity',
         hide: false,
-        header: 'الكمية (طن)',
+        header: 'الكمية (كجم)',
       }),
-       new ListColumn({
+      new ListColumn({
         field: 'pricePerUnit',
         hide: false,
         header: 'سعر الوحدة',
       }),
-       new ListColumn({
+      new ListColumn({
         field: 'totalValue',
         hide: false,
         header: 'السعر الكلي',
@@ -75,6 +75,12 @@ export class WarehouseComponent {
   incoming() {
     this.router.navigate(['warehouse/incoming']);
   }
+  openingBalance() {
+    this.router.navigate(['warehouse/opening-balance']);
+  }
+  movements() {
+    this.router.navigate(['warehouse/movements']);
+  }
   getPage() {
     this.warehouseService
       .getAll()
@@ -83,36 +89,34 @@ export class WarehouseComponent {
         this.getData()
       });
   }
-  search(text:string)
-  {
-    this.searchText=text
-    this.searchMode=true;
+  search(text: string) {
+    this.searchText = text
+    this.searchMode = true;
     this.getPage()
 
   }
   getData() {
     this.lookupService.getFarms().subscribe((response: any) => {
-        let farms = response||[];
-        if (farms.length > 0) {
-          const farmId = Number(localStorage.getItem('farmId'));
-          if (farmId) {
-            let farm = farms.find((farm:any) => farm.id == farmId);
-            let wharehouse = this.warehouseData.find((item) => item.farmName == farm.name);
-            if(wharehouse)
-            {
-              this.warehouseService.getWarehouseItem(wharehouse.id,this.maxResultCount,this.skipCount,this.searchText).subscribe((data:any)=>{
-                this.pageResult.items=data.items
-                this.pageResult.records=data.totalCount
-              })
-            }
+      let farms = response || [];
+      if (farms.length > 0) {
+        const farmId = Number(localStorage.getItem('farmId'));
+        if (farmId) {
+          let farm = farms.find((farm: any) => farm.id == farmId);
+          let wharehouse = this.warehouseData.find((item) => item.farmName == farm.name);
+          if (wharehouse) {
+            this.warehouseService.getWarehouseItem(wharehouse.id, this.maxResultCount, this.skipCount, this.searchText).subscribe((data: any) => {
+              this.pageResult.items = data.items
+              this.pageResult.records = data.totalCount
+            })
+          }
 
-          } 
         }
+      }
     });
   }
   onPageChanged(event: any) {
-    this.maxResultCount= event.rows;
-    this.skipCount= event.first;
+    this.maxResultCount = event.rows;
+    this.skipCount = event.first;
     this.getPage();
   }
 }

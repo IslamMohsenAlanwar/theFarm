@@ -1,0 +1,338 @@
+<div class="flex flex-col gap-4">
+  <div class="flex justify-between items-center">
+    <h1>صرف المخزون</h1>
+
+    <div class="flex gap-3">
+      <button type="button" class="submitBtn" (click)="openExternalIssueDialog()">
+        صرف لجهة أخرى
+      </button>
+
+      <button type="button" class="submitBtn" (click)="openSupplierReturnDialog()">
+        مرتجع للمورد
+      </button>
+
+      <button type="button" class="submitBtn" (click)="openDamageDialog()">
+        تالف
+      </button>
+    </div>
+  </div>
+
+  <app-list [listColumns]="columns" [pageResult]="pageResult" (pageChange)="onPageChanged($event)"
+    [searchMode]="searchMode" noDataImg="nodepartments.svg" noDataMessage="لا توجد حركات صرف مخزون مسجلة حتى الآن"
+    [withAction]="false"></app-list>
+</div>
+
+<p-dialog
+  header=""
+  [modal]="true"
+  [(visible)]="showExternalIssueDialog"
+  [closable]="false"
+  [style]="{ width: '35vw' }"
+  [breakpoints]="{ '960px': '85vw' }"
+>
+  <div class="title">
+    صرف لجهة أخرى
+  </div>
+
+  <form [formGroup]="externalIssueForm">
+    <div class="grid grid-cols-12 gap-3 mt-5">
+
+      <div class="col-span-12">
+        <app-dropdown
+          labelText="المخزن"
+          formControlName="warehouseId"
+          [options]="warehouseOptions"
+          placeholder="اختر المخزن"
+        ></app-dropdown>
+      </div>
+
+      <div class="col-span-12">
+        <app-dropdown
+          labelText="الصنف"
+          formControlName="itemId"
+          [options]="itemOptions"
+          placeholder="اختر الصنف"
+        ></app-dropdown>
+      </div>
+
+      <div class="col-span-12">
+        <app-input
+          labelText="الكمية"
+          placeholder="أدخل الكمية"
+          formControlName="quantity"
+          inputType="number"
+        ></app-input>
+      </div>
+
+      <div class="col-span-12">
+        <app-date-input
+          labelText="التاريخ"
+          formControlName="date"
+          placeholder="اختر التاريخ"
+        ></app-date-input>
+      </div>
+
+      <div class="col-span-12">
+        <app-input
+          labelText="الجهة"
+          placeholder="أدخل الجهة"
+          formControlName="destination"
+        ></app-input>
+      </div>
+
+      <div class="col-span-12">
+        <app-input
+          labelText="السبب"
+          placeholder="أدخل السبب"
+          formControlName="reason"
+        ></app-input>
+      </div>
+
+      <div class="col-span-12 flex flex-col gap-2">
+        <label>ملاحظات</label>
+
+        <textarea
+          rows="3"
+          placeholder="أدخل الملاحظات"
+          formControlName="notes"
+        ></textarea>
+      </div>
+
+    </div>
+  </form>
+
+  <div class="flex justify-center gap-3 mt-5">
+    <button
+      type="button"
+      class="submitBtn"
+      (click)="saveExternalIssue()"
+      [disabled]="externalIssueForm.invalid"
+    >
+      حفظ
+    </button>
+
+    <button
+      type="button"
+      class="exitBtn"
+      (click)="closeDialogs()"
+    >
+      إلغاء
+    </button>
+  </div>
+</p-dialog>
+
+<p-dialog
+  header=""
+  [modal]="true"
+  [(visible)]="showSupplierReturnDialog"
+  [closable]="false"
+  [style]="{ width: '40vw' }"
+  [breakpoints]="{ '960px': '85vw' }"
+>
+  <div class="title">
+    مرتجع للمورد
+  </div>
+
+  <form [formGroup]="supplierReturnForm">
+    <div class="grid grid-cols-12 gap-3 mt-5">
+
+      <div class="col-span-12">
+        <app-dropdown
+          labelText="المخزن"
+          formControlName="warehouseId"
+          [options]="warehouseOptions"
+          placeholder="اختر المخزن"
+        ></app-dropdown>
+      </div>
+
+      <div class="col-span-12">
+        <app-dropdown
+          labelText="المورد"
+          formControlName="traderId"
+          [options]="traderOptions"
+          placeholder="اختر المورد"
+        ></app-dropdown>
+      </div>
+
+      <div class="col-span-12">
+        <app-dropdown
+          labelText="الصنف"
+          formControlName="itemId"
+          [options]="itemOptions"
+          placeholder="اختر الصنف"
+        ></app-dropdown>
+      </div>
+
+      <div class="col-span-12">
+        <app-input
+          labelText="الكمية"
+          placeholder="أدخل الكمية"
+          formControlName="quantity"
+          inputType="number"
+        ></app-input>
+      </div>
+
+      <div class="col-span-12">
+        <app-input
+          labelText="سعر الكيلو"
+          placeholder="أدخل سعر الكيلو"
+          formControlName="pricePerKg"
+          inputType="number"
+        ></app-input>
+      </div>
+
+      <div class="col-span-12">
+        <app-dropdown
+          labelText="نوع التسوية"
+          formControlName="settlementType"
+          [options]="settlementTypeOptions"
+          placeholder="اختر نوع التسوية"
+        ></app-dropdown>
+      </div>
+
+      <div class="col-span-12">
+        <app-date-input
+          labelText="التاريخ"
+          formControlName="date"
+          placeholder="اختر التاريخ"
+        ></app-date-input>
+      </div>
+
+      <div class="col-span-12">
+        <app-input
+          labelText="السبب"
+          placeholder="أدخل سبب المرتجع"
+          formControlName="reason"
+        ></app-input>
+      </div>
+
+      <div class="col-span-12 flex flex-col gap-2">
+        <label>ملاحظات</label>
+
+        <textarea
+          rows="3"
+          placeholder="أدخل الملاحظات"
+          formControlName="notes"
+        ></textarea>
+      </div>
+
+    </div>
+  </form>
+
+  <div class="flex justify-center gap-3 mt-5">
+    <button
+      type="button"
+      class="submitBtn"
+      (click)="saveSupplierReturn()"
+      [disabled]="supplierReturnForm.invalid"
+    >
+      حفظ
+    </button>
+
+    <button
+      type="button"
+      class="exitBtn"
+      (click)="closeDialogs()"
+    >
+      إلغاء
+    </button>
+  </div>
+</p-dialog>
+
+<p-dialog
+  header=""
+  [modal]="true"
+  [(visible)]="showDamageDialog"
+  [closable]="false"
+  [style]="{ width: '35vw' }"
+  [breakpoints]="{ '960px': '85vw' }"
+>
+  <div class="title">
+    تسجيل تالف
+  </div>
+
+  <form [formGroup]="damageForm">
+    <div class="grid grid-cols-12 gap-3 mt-5">
+
+      <div class="col-span-12">
+        <app-dropdown
+          labelText="المخزن"
+          formControlName="warehouseId"
+          [options]="warehouseOptions"
+          placeholder="اختر المخزن"
+        ></app-dropdown>
+      </div>
+
+      <div class="col-span-12">
+        <app-dropdown
+          labelText="الصنف"
+          formControlName="itemId"
+          [options]="itemOptions"
+          placeholder="اختر الصنف"
+        ></app-dropdown>
+      </div>
+
+      <div class="col-span-12">
+        <app-input
+          labelText="الكمية"
+          placeholder="أدخل الكمية"
+          formControlName="quantity"
+          inputType="number"
+        ></app-input>
+      </div>
+
+      <div class="col-span-12">
+        <app-date-input
+          labelText="التاريخ"
+          formControlName="date"
+          placeholder="اختر التاريخ"
+        ></app-date-input>
+      </div>
+
+      <div class="col-span-12">
+        <app-input
+          labelText="السبب"
+          placeholder="أدخل سبب التالف"
+          formControlName="reason"
+        ></app-input>
+      </div>
+
+      <div class="col-span-12 flex flex-col gap-2">
+        <label>ملاحظات</label>
+
+        <textarea
+          rows="3"
+          placeholder="أدخل الملاحظات"
+          formControlName="notes"
+        ></textarea>
+      </div>
+
+    </div>
+  </form>
+
+  <div class="flex justify-center gap-3 mt-5">
+    <button
+      type="button"
+      class="submitBtn"
+      (click)="saveDamage()"
+      [disabled]="damageForm.invalid"
+    >
+      حفظ
+    </button>
+
+    <button
+      type="button"
+      class="exitBtn"
+      (click)="closeDialogs()"
+    >
+      إلغاء
+    </button>
+  </div>
+</p-dialog>
+
+<app-success-dialog
+  [visible]="showSuccessDialog"
+  [message]="successMesg"
+  btnText="عرض حركات المخزون"
+  (onSubmitEvent)="closeSuccessDialog()"
+></app-success-dialog>

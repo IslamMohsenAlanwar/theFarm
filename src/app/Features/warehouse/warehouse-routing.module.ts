@@ -10,6 +10,10 @@ import { WarehouseListingComponent } from './warehouse-listing/warehouse-listing
 import { ChickenSalesComponent } from './chicken-sales/chicken-sales.component';
 import { ChickenSalesFormComponent } from './chicken-sales-form/chicken-sales-form.component';
 import { EggStockComponent } from './egg-stock/egg-stock.component';
+import { OpeningBalanceComponent } from './opening-balance/opening-balance.component';
+import { LitterSalesComponent } from './litter-sales/litter-sales.component';
+import { LitterSalesFormComponent } from './litter-sales-form/litter-sales-form.component';
+import { WarehouseMovementsComponent } from './warehouse-movements/warehouse-movements.component';
 
 const routes: Routes = [
   { path: 'list', component: WarehouseListingComponent },
@@ -18,6 +22,14 @@ const routes: Routes = [
     path: 'incoming',
     component: IncomingStockComponent,
   },
+  {
+    path: 'opening-balance',
+    component: OpeningBalanceComponent,
+  },
+  {
+  path: 'movements',
+  component: WarehouseMovementsComponent,
+},
   {
     path: 'egg-sales',
     component: EggSalesComponent,
@@ -46,10 +58,18 @@ const routes: Routes = [
     path: 'egg-production/add',
     component: EggProductionFormComponent,
   },
+  {
+    path: 'litter-sales',
+    component: LitterSalesComponent,
+  },
+  {
+    path: 'litter-sales/add',
+    component: LitterSalesFormComponent,
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class WarehouseRoutingModule {}
+export class WarehouseRoutingModule { }

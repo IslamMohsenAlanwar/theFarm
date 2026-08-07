@@ -7,7 +7,7 @@ import { MenuItem, PrimeIcons } from 'primeng/api';
 })
 export class MenuService {
   menus: MenuItem[] = [];
-  constructor(private router: Router) {}
+  constructor(private router: Router) { }
 
   initializeMenus() {
     this.menus = [
@@ -37,7 +37,7 @@ export class MenuService {
       {
         label: 'المستهدف',
         icon: PrimeIcons.CHART_BAR,
-        expanded: this.shouldExpand(['reports/feed-consumption','reports/egg-production']),
+        expanded: this.shouldExpand(['reports/feed-consumption', 'reports/egg-production']),
         items: [
           {
             label: 'تقرير استهلاك العلف',
@@ -76,6 +76,7 @@ export class MenuService {
         expanded: this.shouldExpand([
           'warehouse/egg-sales',
           'warehouse/chicken-sales',
+          'warehouse/litter-sales',
         ]),
         items: [
           {
@@ -87,6 +88,11 @@ export class MenuService {
             label: 'مبيعات الفراخ',
             icon: PrimeIcons.ANGLE_DOUBLE_LEFT,
             routerLink: ['warehouse/chicken-sales'],
+          },
+          {
+            label: 'مبيعات السبلة',
+            icon: PrimeIcons.ANGLE_DOUBLE_LEFT,
+            routerLink: ['warehouse/litter-sales'],
           },
         ],
       },
@@ -162,7 +168,7 @@ export class MenuService {
       {
         label: 'المستخدمين',
         icon: PrimeIcons.USERS,
-        expanded: this.shouldExpand(['traders', 'clients', 'workers','bonus']),
+        expanded: this.shouldExpand(['traders', 'clients', 'workers', 'bonus']),
         items: [
           {
             label: 'الموردين',
@@ -239,6 +245,7 @@ export class MenuService {
             expanded: this.shouldExpand([
               'medicine',
               'raw-material',
+              'ready-feed',
               'warehouse/list',
             ]),
             items: [
@@ -253,6 +260,12 @@ export class MenuService {
                 icon: PrimeIcons.CIRCLE_FILL,
                 iconStyle: { fontSize: '.8rem' },
                 routerLink: ['raw-material'],
+              },
+              {
+                label: 'العلف الجاهز',
+                icon: PrimeIcons.CIRCLE_FILL,
+                iconStyle: { fontSize: '.8rem' },
+                routerLink: ['ready-feed'],
               },
               {
                 label: 'المخازن',

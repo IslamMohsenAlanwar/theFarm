@@ -1,0 +1,83 @@
+<h1>الرصيد الافتتاحي</h1>
+
+<app-bread-crumb [pages]="pages"></app-bread-crumb>
+
+<form [formGroup]="form" class="card">
+  <div class="grid grid-cols-12 gap-3">
+    <div class="2xl:col-span-6 xl:col-span-6 lg:col-span-6 col-span-12">
+      <app-dropdown labelText="المخزن" formControlName="warehouseId" [options]="warehouseOptions"
+        placeholder="اختر المخزن"></app-dropdown>
+    </div>
+
+    <div class="2xl:col-span-6 xl:col-span-6 lg:col-span-6 col-span-12">
+      <app-date-input labelText="التاريخ" formControlName="date" placeholder="اختر التاريخ"></app-date-input>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-12 gap-3 card">
+    <div class="col-span-12">
+      <p-table [value]="[{}]">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>#</th>
+            <th>الصنف أو الدواء</th>
+            <th>الكمية بالكيلو</th>
+            <th>سعر الكيلو</th>
+            <th></th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body">
+          <ng-container formArrayName="items">
+            <tr *ngFor="let itemForm of items.controls; let i = index" [formGroupName]="i">
+              <td>{{ i + 1 }}</td>
+
+              <td class="min-w-[40%]">
+                <app-dropdown [options]="getAvailableItems(i)" placeholder="اختر الصنف" formControlName="itemId"
+                  (change)="onSelectionChange($event, i)" [showLabel]="false" [isRequired]="false"></app-dropdown>
+              </td>
+
+              <td class="lg:w-[220px] w-fit">
+                <app-input type="number" placeholder="أدخل الكمية" formControlName="quantity"
+                  (keydown)="restrictNegative($event)" [showLabel]="false" [isRequired]="false"
+                  inputType="number"></app-input>
+              </td>
+
+              <td class="lg:w-[220px] w-fit">
+                <app-input type="number" placeholder="أدخل سعر الكيلو" formControlName="pricePerKg"
+                  (keydown)="restrictNegative($event)" [showLabel]="false" [isRequired]="false"
+                  inputType="number"></app-input>
+              </td>
+
+              <td>
+                <button type="button" class="add" (click)="deleteRow(i)" [disabled]="items.length === 1">
+                  <i class="pi pi-minus"></i>
+                </button>
+
+                <button type="button" class="add flex items-center" (click)="addRow()" [disabled]="
+                  isCurrentItemRowInvalid() ||
+                  itemTypes.length === items.controls.length
+                ">
+                  <i class="pi pi-plus"></i>
+                </button>
+              </td>
+            </tr>
+          </ng-container>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+
+  <div class="flex justify-end gap-4 mt-5">
+    <button type="button" class="submitBtn" (click)="save()" [disabled]="form.invalid">
+      إضافة الرصيد الافتتاحي
+    </button>
+
+    <button type="button" class="exitBtn" (click)="backToList()">
+      إلغاء
+    </button>
+  </div>
+</form>
+
+<app-success-dialog [visible]="showSuccessDialog" [message]="successMesg" btnText="الرجوع لقائمة المخزن"
+  (onSubmitEvent)="backToList()"></app-success-dialog>

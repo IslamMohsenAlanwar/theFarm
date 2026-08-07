@@ -5,61 +5,150 @@ import {
   HttpEvent,
   HttpInterceptor,
   HttpHeaders,
+  HttpResponse,
 } from '@angular/common/http';
-import { catchError, Observable, tap, throwError } from 'rxjs';
+
+import {
+  catchError,
+  Observable,
+  tap,
+  throwError,
+} from 'rxjs';
+
 import { BaseService } from 'src/app/Shared/Services/base.service';
 
 @Injectable()
 export class HttpRequestsInterceptor implements HttpInterceptor {
+
   constructor() {}
 
   intercept(
-    request: HttpRequest<unknown>,
+    request: HttpRequest<any>,
     next: HttpHandler
-  ): Observable<HttpEvent<unknown>> {
+  ): Observable<HttpEvent<any>> {
+
     let authRequest = request;
+
     const baseService = inject(BaseService);
 
     if (localStorage.getItem('token')) {
       authRequest = request.clone({
         headers: new HttpHeaders({
-          Authorization: 'Bearer ' + localStorage.getItem('token'),
+          Authorization:
+            'Bearer ' + localStorage.getItem('token'),
         }),
       });
     }
-    return next.handle(authRequest).pipe(
-      tap((response: any) => {
-        if (response?.body?.isSuccess === false) {
-          baseService.showFaildMessageDailoge();
-          baseService.setFailureMessage(response?.body?.errors[0].message);
-        } else {
-          baseService.hideFaildMessageDailoge();
-        }
-      }),
-      catchError((error: any) => {
-        if (error.status === 400) {
-          if (error.error.errors) {
-            let err: any = Object.entries(error.error.errors);
 
-            err.forEach((element: any) => {
-              baseService.showFaildMessageDailoge();
-              baseService.setFailureMessage(element[0] + ' :' + element[1][0]);
-            });
-          } else if(!authRequest.url.includes('AssetItems')){
+    return next.handle(authRequest).pipe(
+
+      tap((event: HttpEvent<any>) => {
+
+        // نتعامل فقط مع الـ Final HTTP Response
+        if (event instanceof HttpResponse) {
+
+          if (event.body?.isSuccess === false) {
+
+            const message =
+              event.body?.message ||
+              event.body?.errors?.[0]?.message ||
+              'حدث خطأ، من فضلك حاول مرة أخرى';
+
+            baseService.setFailureMessage(message);
             baseService.showFaildMessageDailoge();
-            baseService.setFailureMessage(error.error.message||error.error);
           }
-        } else if (error.status === 401) {
-          baseService.showFaildMessageDailoge();
-          baseService.setFailureMessage(
-            'يبدو أنه قد حدث خطأ ما، من فضلك أعد المحاولة مجددًا'
-          );
-        } else {
-          // baseService.showFaildMessageDailoge();
-          // baseService.setFailureMessage(
-          //   'يبدو أنه قد حدث خطأ ما، من فضلك أعد المحاولة مجددًا'
-          // );
         }
+
+      }),
+
+      catchError((error: any) => {
+
+        console.log('HTTP ERROR:', error);
+        console.log('STATUS:', error.status);
+        console.log('ERROR BODY:', error.error);
+
+        let message =
+          'يبدو أنه قد حدث خطأ ما، من فضلك أعد المحاولة مجددًا';
+
+        // =========================
+        // 400 Bad Request
+        // =========================
+
+        if (error.status === 400) {
+
+          // الحالة بتاعت WarehouseMovements
+          // { "message": "الصنف غير موجود..." }
+
+          if (error.error?.message) {
+
+            message = error.error.message;
+
+          }
+
+          // Validation Errors
+          else if (error.error?.errors) {
+
+            if (Array.isArray(error.error.errors)) {
+
+              message =
+                error.error.errors[0]?.message ||
+                message;
+
+            } else {
+
+              const errors =
+                Object.entries(error.error.errors);
+
+              if (errors.length > 0) {
+
+                const firstError: any = errors[0];
+
+                message =
+                  firstError[0] +
+                  ' : ' +
+                  firstError[1][0];
+              }
+            }
+
+          }
+
+          // لو Backend رجع String
+          else if (typeof error.error === 'string') {
+
+            message = error.error;
+
+          }
+
+        }
+
+        // =========================
+        // 401 Unauthorized
+        // =========================
+
+        else if (error.status === 401) {
+
+          message =
+            'غير مصرح لك بتنفيذ هذه العملية';
+
+        }
+
+        // =========================
+        // باقي الأخطاء
+        // =========================
+
+        else {
+
+          if (error.error?.message) {
+            message = error.error.message;
+          }
+
+        }
+
+        // مهم: الرسالة الأول
+        baseService.setFailureMessage(message);
+
+        // بعدين نظهر الـ Dialog
+        baseService.showFaildMessageDailoge();
 
         return throwError(() => error);
       })

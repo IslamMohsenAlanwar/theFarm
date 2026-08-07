@@ -96,7 +96,7 @@ export class DailyRegistrationListingComponent {
       }),
       new ListColumn({
         field: 'feedQuantityTotal',
-        header: 'استهلاك وزن العلف (طن)',
+        header: 'استهلاك وزن العلف (كجم)',
       }),
       new ListColumn({
         field: 'feedCostTotal',
