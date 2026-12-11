@@ -1,22 +1,21 @@
-<div
-  class="flex gap-3 w-full justify-end"
-  *ngIf="pageResult.items?.length! > 0"
->
-  <button
-    type="button"
-    class="submitBtn"
-    (click)="addNewIncomeCash()"
-  >
-    إضافة إيراد
-  </button>
+<div class="flex gap-3 w-full justify-end">
+  <ng-container *ngIf="pageResult.items?.length! > 0">
+    <button
+      type="button"
+      class="submitBtn"
+      (click)="addNewIncomeCash()"
+    >
+      إضافة إيراد
+    </button>
 
-  <button
-    type="button"
-    class="submitBtn"
-    (click)="addNewOutcomeCash()"
-  >
-    إضافة مصروف
-  </button>
+    <button
+      type="button"
+      class="submitBtn"
+      (click)="addNewOutcomeCash()"
+    >
+      إضافة مصروف
+    </button>
+  </ng-container>
 
   <button
     type="button"
