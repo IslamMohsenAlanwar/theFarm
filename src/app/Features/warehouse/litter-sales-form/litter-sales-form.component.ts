@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LookupService } from 'src/app/Shared/Services/lookup.service';
 import { LitterSalesService } from '../litter-sales.service';
+import { finalize, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-litter-sales-form',
@@ -18,6 +19,12 @@ export class LitterSalesFormComponent {
   form!: FormGroup;
   successMesg: string = '';
   showSuccessDialog: boolean = false;
+  saleId = 0;
+  editMode = false;
+  loaded = false;
+  saving = false;
+  formError = '';
+  originalDate = '';
 
   buyersOptions: { id: number; name: string }[] = [];
   cycleOptions: { id: number; name: string }[] = [];
@@ -28,14 +35,22 @@ export class LitterSalesFormComponent {
     private router: Router,
     private lookupService: LookupService,
     private litterSalesService: LitterSalesService,
+    private route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
     this.farmId = Number(localStorage.getItem('farmId'));
 
     this.createForm();
-    this.getCycles();
     this.getBuyers();
+    this.saleId = Number(this.route.snapshot.paramMap.get('id'));
+    this.editMode = this.saleId > 0;
+    if (this.editMode) {
+      this.pages[1] = { name: 'تعديل آخر بيع سبلة' };
+      this.loadSale();
+    } else {
+      this.getCycles(this.farmId);
+    }
   }
 
   createForm(): void {
@@ -44,11 +59,11 @@ export class LitterSalesFormComponent {
       traderId: new FormControl(null, Validators.required),
       quantity: new FormControl(null, [
         Validators.required,
-        Validators.min(0.01),
+        Validators.min(0.000001),
       ]),
       unitPrice: new FormControl(null, [
         Validators.required,
-        Validators.min(0),
+        Validators.min(0.000001),
       ]),
       paidAmount: new FormControl(null, [
         Validators.required,
@@ -59,20 +74,32 @@ export class LitterSalesFormComponent {
     });
   }
 
-  getCycles(): void {
-    if (!this.farmId) {
+  private getCycles(farmId: number, originalCycle?: { id: number; name: string }): void {
+    if (originalCycle) this.cycleOptions = [originalCycle];
+    if (!farmId) {
       return;
     }
 
     this.lookupService
-      .getActiveCycles(this.farmId)
-      .subscribe((response: any) => {
-        this.cycleOptions =
-          response?.map((item: any) => ({
-            id: item.id,
-            name: item.cycleName,
-          })) || [];
+      .getActiveCycles(farmId)
+      .subscribe(response => {
+        this.cycleOptions = (response ?? []).map(cycle => ({ id: cycle.id, name: cycle.cycleName }));
+        if (originalCycle && !this.cycleOptions.some(cycle => cycle.id === originalCycle.id)) {
+          this.cycleOptions.unshift(originalCycle);
+        }
       });
+  }
+
+  private loadSale(): void {
+    this.litterSalesService.getSaleForEdit(this.saleId).subscribe({
+      next: sale => {
+        this.originalDate = sale.date;
+        this.getCycles(sale.farmId, { id: sale.cycleId, name: sale.cycleName });
+        this.form.patchValue({ ...sale, date: new Date(sale.date) });
+        this.loaded = true;
+      },
+      error: error => { this.formError = error.error?.message || 'تعذر تحميل عملية بيع السبلة.'; },
+    });
   }
 
   getBuyers(): void {
@@ -86,6 +113,7 @@ export class LitterSalesFormComponent {
   }
 
   save(): void {
+    if (this.saving || (this.editMode && !this.loaded)) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -97,14 +125,24 @@ export class LitterSalesFormComponent {
       quantity: Number(this.form.value.quantity),
       unitPrice: Number(this.form.value.unitPrice),
       paidAmount: Number(this.form.value.paidAmount),
-      date: this.form.value.date,
+      date: this.editMode && this.form.controls['date'].pristine ? this.originalDate : this.form.value.date,
       notes: this.form.value.notes || null,
     };
 
-    this.litterSalesService.createLitterSale(payload).subscribe(() => {
-      this.successMesg =
-        'تم إضافة بيانات بيع السبلة بنجاح، يمكنك المتابعة';
-      this.showSuccessDialog = true;
+    this.saving = true;
+    this.formError = '';
+    const request: Observable<unknown> = this.editMode
+      ? this.litterSalesService.updateSale(this.saleId, payload)
+      : this.litterSalesService.createLitterSale(payload);
+    request.pipe(finalize(() => { this.saving = false; })).subscribe({
+      next: () => {
+        this.successMesg = this.editMode ? 'تم تعديل بيع السبلة.' : 'تم تسجيل بيع السبلة.';
+        this.showSuccessDialog = true;
+      },
+      error: error => {
+        this.formError = typeof error.error === 'string' && error.status === 400
+          ? error.error : error.error?.message || 'تعذر حفظ بيع السبلة.';
+      },
     });
   }
 

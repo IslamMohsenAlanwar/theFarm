@@ -48,6 +48,11 @@
   color: var(--main-gray);
 }
 
+:host ::ng-deep .p-datatable-tbody > tr.group-shaded,
+:host ::ng-deep .p-datatable-tbody > tr.group-shaded > td {
+  background-color: #f1f2f3;
+}
+
 ::ng-deep .menu {
   margin-top: -8px !important;
 }

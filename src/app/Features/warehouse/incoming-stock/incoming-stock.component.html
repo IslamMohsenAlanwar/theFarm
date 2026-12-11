@@ -1,5 +1,11 @@
-<h1>توريد أصناف وأدوية</h1>
+<h1>{{ editMode ? 'تعديل آخر توريد' : 'توريد أصناف وأدوية' }}</h1>
 <app-bread-crumb [pages]="pages"></app-bread-crumb>
+
+<button *ngIf="!editMode" class="exitBtn mb-3" type="button"
+  [disabled]="!form.get('warehouseId')?.value || loading || saving || showSuccessDialog"
+  (click)="loadLatestPurchase()">تعديل آخر توريد</button>
+<p *ngIf="loading" role="status">جاري تحميل آخر توريد…</p>
+<p *ngIf="formMessage" role="status" class="mb-3 text-red-700">{{ formMessage }}</p>
 
 <form [formGroup]="form" class="card">
   <div class="grid grid-cols-12 gap-3">
@@ -8,6 +14,7 @@
         labelText="المخزن"
         formControlName="warehouseId"
         [options]="warehouseOptions"
+        [disabled]="editMode || loading"
         placeholder="اختر المخزن"
       ></app-dropdown>
     </div>
@@ -35,6 +42,7 @@
         labelText="المبلغ المدفوع"
         formControlName="paidAmount"
         placeholder="ادخل المبلغ المدفوع"
+        inputType="number"
 
       >
       </app-input>
@@ -51,8 +59,8 @@
         <tr>
           <th>#</th>
           <th>الأصناف والأدوية</th>
-          <th> <span >الكمية  الكمية</span> </th>
-          <th> <span >الكمية  الكمية</span></th>
+          <th>الكمية</th>
+          <th>سعر الوحدة</th>
           <th></th>
         </tr>
       </ng-template>
@@ -74,7 +82,7 @@
           </td>
            <td class="lg:w-[220px] w-fit">
             <app-input
-              type="number"
+              inputType="number"
               placeholder="ادخل الكمية"
               formControlName="quantity"
               (keydown)="restrictNagtive($event)"
@@ -94,10 +102,11 @@
             />
           </td>
           <td>
-            <button (click)="deleteRow(i)" class="add">
+            <button type="button" (click)="deleteRow(i)" class="add" [disabled]="Items.length <= 1">
               <i class="pi pi-minus"></i>
             </button>
             <button
+              type="button"
               (click)="addRow()"
               class="add flex items-center"
               [disabled]="
@@ -114,10 +123,10 @@
   </div>
   </div>
   <div class="flex justify-end gap-4 mt-5">
-    <button class="submitBtn" (click)="save()" [disabled]="form.invalid">
+    <button type="button" class="submitBtn" (click)="save()" [disabled]="form.invalid || loading || saving || showSuccessDialog">
       {{ editMode ? "حفظ" : "إضافة" }}
     </button>
-    <button class="exitBtn" (click)="backToList()">إلغاء</button>
+    <button type="button" class="exitBtn" (click)="backToList()" [disabled]="saving">إلغاء</button>
   </div>
 </form>
 

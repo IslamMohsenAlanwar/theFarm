@@ -38,11 +38,11 @@ export class EggSalesComponent {
   ) {}
   ngOnInit(): void {
     this.farmId = Number(localStorage.getItem('farmId'));
-    this.getPage();
     this.form = new FormGroup({
       unitPrice: new FormControl(null, Validators.required),
     });
-    this.role = this.authService.getDecodedRole();
+    this.role = Number(this.authService.getDecodedRole());
+    this.getPage();
     this.intializeListCoulmns();
   }
   intializeListCoulmns() {
@@ -145,7 +145,7 @@ export class EggSalesComponent {
         });
     } else {
       this.eggSalesService
-        .getEggSalesForManager(this.maxResultCount, this.skipCount)
+        .getEggSalesForManager(this.maxResultCount, this.skipCount, this.farmId)
         .subscribe((response: any) => {
           this.pageResult.items = response.sales;
           this.pageResult.records = response.totalCount;
@@ -172,7 +172,9 @@ export class EggSalesComponent {
     this.router.navigate(['/warehouse/egg-sales/add']);
   }
   edit(data: any) {
-    this.router.navigate(['/cycle/update/' + data.item.id]);
+    const sale = data.item;
+    if (this.role !== this.userType.Employee || !sale.canEdit) return;
+    this.router.navigate(['/warehouse/egg-sales/edit', sale.id]);
   }
   openPriceForm(data: any) {
     this.form.reset();

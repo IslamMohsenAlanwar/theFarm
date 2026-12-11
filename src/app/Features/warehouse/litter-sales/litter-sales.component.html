@@ -18,6 +18,9 @@
     noDataMessage="يبدو أنك لم تقم بإضافة أي مبيعات للسبلة بعد، ستظهر المبيعات المضافة هنا... يمكنك البدء"
     addButtonText="إضافة بيع سبلة"
     nosearchBtnText="العودة إلى القائمة"
-    [withAction]="false"
+    [withAction]="true"
+    [hasDelete]="false"
+    [useRowEditPermission]="true"
+    (edit)="edit($event)"
   ></app-list>
 </div>

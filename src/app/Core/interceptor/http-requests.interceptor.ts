@@ -6,16 +6,20 @@ import {
   HttpInterceptor,
   HttpHeaders,
   HttpResponse,
+  HttpContextToken,
 } from '@angular/common/http';
 
 import {
   catchError,
   Observable,
+  of,
   tap,
   throwError,
 } from 'rxjs';
 
 import { BaseService } from 'src/app/Shared/Services/base.service';
+
+export const EMPTY_ON_NOT_FOUND_MESSAGE = new HttpContextToken<string | null>(() => null);
 
 @Injectable()
 export class HttpRequestsInterceptor implements HttpInterceptor {
@@ -62,6 +66,11 @@ export class HttpRequestsInterceptor implements HttpInterceptor {
       }),
 
       catchError((error: any) => {
+
+        const emptyMessage = request.context.get(EMPTY_ON_NOT_FOUND_MESSAGE);
+        if (emptyMessage && error.status === 404 && error.error === emptyMessage) {
+          return of(new HttpResponse({ body: null }));
+        }
 
         console.log('HTTP ERROR:', error);
         console.log('STATUS:', error.status);

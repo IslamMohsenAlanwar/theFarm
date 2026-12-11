@@ -29,7 +29,7 @@ export class LookupService {
     return this.http.get(this.baseUrl + `buyers`);
   }
   getActiveCycles(farmId: number) {
-    return this.http.get(this.baseUrl + `active-cycles/${farmId}`);
+    return this.http.get<{ id: number; cycleName: string; barnId: number; barnName: string }[]>(this.baseUrl + `active-cycles/${farmId}`);
   }
   getUpcomingCycles(farmId: number) {
     return this.http.get(this.baseUrl + `upcoming-cycles`);

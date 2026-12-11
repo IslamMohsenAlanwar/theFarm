@@ -13,11 +13,6 @@ export class FeedMixComponent {
   columns: ListColumn[] = [];
   pageResult: PageResult = { items: [] };
 
-  selectedItem: any;
-  showConfirmDeleteDialog: boolean = false;
-  showSuccessDialog: boolean = false;
-
-  successMesg: string = '';
   maxResultCount: number = 7;
   skipCount: number = 0;
   searchMode: boolean = false;
@@ -58,7 +53,7 @@ export class FeedMixComponent {
 
   getPage() {
     this.feedMixService
-      .getAll(this.maxResultCount, this.skipCount)
+      .getAll(this.maxResultCount, this.skipCount, Number(localStorage.getItem('farmId')))
       .subscribe((response: any) => {
         this.pageResult.items = response.feedMixes;
         this.pageResult.records = response.totalCount;
@@ -83,35 +78,6 @@ export class FeedMixComponent {
   }
 
   edit(data: any) {
-    this.router.navigate(['/feed-mix/update/' + data.item.id]);
-  }
-
-  delete(item: any) {
-    this.selectedItem = item;
-    this.showConfirmDeleteDialog = true;
-  }
-
-  submitDelete() {
-    this.feedMixService.delete(this.selectedItem.id).subscribe(
-      (response: any) => {
-        console.log('response',response);
-        
-        this.successMesg = 'تم حذف خلطة العلف بنجاح، يمكنك المتابعة';
-        this.showSuccessDialog = true;
-        this.showConfirmDeleteDialog = false;
-      },
-      (error) => {
-        this.showConfirmDeleteDialog = false;
-      },
-    );
-  }
-
-  close() {
-    this.showConfirmDeleteDialog = false;
-  }
-
-  backToList() {
-    this.showSuccessDialog = false;
-    this.getPage();
+    if (data.item.canEdit) this.router.navigate(['/feed-mix/update', data.item.id]);
   }
 }

@@ -63,11 +63,12 @@
     </div>
   </form>
 
+  <p *ngIf="salaryError" role="alert" class="text-red-700">{{ salaryError }}</p>
   <div class="flex justify-center gap-3 mt-5">
-    <button class="submitBtn" (click)="saveSalary()" [disabled]="form.invalid">
+    <button class="submitBtn" (click)="saveSalary()" [disabled]="form.invalid || payingSalary">
       {{ editMode ? "حفظ" : "إضافة" }}
     </button>
-    <button class="exitBtn" (click)="showForm = false">إلغاء</button>
+    <button class="exitBtn" (click)="showForm = false" [disabled]="payingSalary">إلغاء</button>
   </div>
 </p-dialog>
 
@@ -86,4 +87,3 @@
     [message]="successMesg"
     btnText="عرض الموظفين"
   ></app-success-dialog>
-  

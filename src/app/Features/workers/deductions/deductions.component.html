@@ -1,0 +1,46 @@
+<div class="flex flex-col gap-4">
+  <a routerLink="/workers">الرجوع للموظفين</a>
+  <div class="flex items-center justify-between gap-3">
+    <h1>جزاءات{{ workerName ? ' - ' + workerName : '' }}</h1>
+    <button *ngIf="workerName" type="button" class="submitBtn" (click)="openForm()">إضافة جزاء</button>
+  </div>
+  <p *ngIf="saved" role="status">تم تسجيل الخصم.</p>
+  <p *ngIf="loadError" role="alert" class="text-red-700">{{ loadError }}</p>
+  <app-list *ngIf="workerName" [listColumns]="columns" [pageResult]="pageResult" [withAction]="false"
+    noDataMessage="لا توجد جزاءات مسجلة"
+    (pageChange)="skipCount = $event.first; pageSize = $event.rows; loadPage()">
+  </app-list>
+</div>
+
+<p-dialog header="إضافة جزاء" [(visible)]="showForm" [modal]="true" [closable]="!saving"
+  [closeOnEscape]="!saving" [style]="{ width: '28rem', maxWidth: '95vw' }">
+  <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4">
+    <fieldset class="grid grid-cols-2 gap-3" [disabled]="saving">
+      <label class="flex flex-col gap-1">النوع
+        <select class="rounded border px-2 py-2" formControlName="type">
+          <option *ngFor="let type of types" [ngValue]="type.id">{{ type.name }}</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">التاريخ
+        <input class="rounded border px-2 py-2" type="date" formControlName="date" />
+      </label>
+      <label class="flex flex-col gap-1">شهر الخصم
+        <input class="rounded border px-2 py-2" type="number" min="1" max="12" formControlName="month" />
+      </label>
+      <label class="flex flex-col gap-1">السنة
+        <input class="rounded border px-2 py-2" type="number" min="1" max="9999" formControlName="year" />
+      </label>
+      <label class="col-span-2 flex flex-col gap-1">قيمة الخصم (جنيه)
+        <input class="rounded border px-2 py-2" type="number" min="0.01" step="0.01" formControlName="amount" />
+      </label>
+      <label class="col-span-2 flex flex-col gap-1">ملاحظات (اختياري)
+        <textarea class="rounded border px-2 py-2" maxlength="500" rows="2" formControlName="notes"></textarea>
+      </label>
+    </fieldset>
+    <p *ngIf="saveError" role="alert" class="text-red-700">{{ saveError }}</p>
+    <div class="flex justify-center gap-3">
+      <button type="submit" class="submitBtn" [disabled]="form.invalid || saving">حفظ</button>
+      <button type="button" class="exitBtn" [disabled]="saving" (click)="showForm = false">إلغاء</button>
+    </div>
+  </form>
+</p-dialog>

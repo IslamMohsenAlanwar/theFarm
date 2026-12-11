@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { ListColumn } from 'src/app/Shared/Models/list-columns';
 import { PageResult } from 'src/app/Shared/Models/page-result';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-workers-list',
@@ -20,6 +21,8 @@ export class WorkersListComponent {
   showForm: boolean = false;
   editMode: boolean = false;
   successMesg: string = '';
+  salaryError = '';
+  payingSalary = false;
   form!: FormGroup;
   searchMode: boolean = false;
   maxResultCount: number = 7;
@@ -55,6 +58,12 @@ export class WorkersListComponent {
       icon: 'pi pi-credit-card text-teal-600',
       command: (item: any) => this.setSalary(item),
       visible:true
+    },
+    {
+      label: 'جزاءات',
+      icon: 'pi pi-minus-circle text-red-600',
+      command: (item: any) => this.router.navigate(['/workers/deductions', item.id]),
+      visible: true
     },
   ];
   constructor(private workersService: WorkersService, private router: Router) {}
@@ -178,17 +187,29 @@ export class WorkersListComponent {
     this.router.navigate(['/workers/vacations/' + item.id]);
   }
   setSalary(item: any) {
+    this.salaryError = '';
     this.form.reset();
     this.form.get('workerId')?.setValue(item.id);
     this.showForm = true;
   }
   saveSalary() {
+    if (this.form.invalid || this.payingSalary) return;
+    this.salaryError = '';
+    this.payingSalary = true;
     this.workersService
       .createSalary(this.form.value)
-      .subscribe((response: any) => {
-        this.successMesg = 'تمت إضافة الراتب  بنجاح';
-        this.showForm = false;
-        this.showSuccessDialog = true;
+      .pipe(finalize(() => { this.payingSalary = false; }))
+      .subscribe({
+        next: ({ netSalary, totalDeductions }) => {
+          this.successMesg = `تم صرف الراتب. الجزاءات: ${totalDeductions ?? 0} جنيه. الصافي: ${netSalary} جنيه.`;
+          this.showForm = false;
+          this.showSuccessDialog = true;
+        },
+        error: error => {
+          this.salaryError = typeof error.error === 'string' && error.status === 400
+            ? error.error
+            : 'تعذر صرف الراتب.';
+        },
       });
   }
   close() {

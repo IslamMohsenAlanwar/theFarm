@@ -36,7 +36,10 @@
       noDataMessage="يبدو أنك لم تقم بإضافة شئ بعد، سيظهر إنتاج البيض المضاف هنا... يمكنك البدء   "
       addButtonText="إضافة"
       nosearchBtnText="العودة إلى إنتاج البيض"
-      [withAction]="false"
+      [withAction]="true"
+      [hasDelete]="false"
+      [useRowEditPermission]="true"
+      [shadeRowGroups]="true"
     ></app-list>
   </div>
 

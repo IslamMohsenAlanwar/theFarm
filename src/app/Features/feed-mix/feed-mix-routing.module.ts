@@ -12,6 +12,10 @@ const routes: Routes = [
     path: 'create',
     component: FeedMixFormComponent,
   },
+  {
+    path: 'update/:id',
+    component: FeedMixFormComponent,
+  },
 ];
 
 @NgModule({

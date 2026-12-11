@@ -50,6 +50,11 @@
           <div class="text-2xl font-bold text-gray-700">
             {{ report?.openingBalance | number }}
           </div>
+          <button *ngIf="report?.hasInitialCashBalance === false && !openingBalanceSaved"
+            type="button" class="exitBtn mt-3" (click)="openOpeningBalance()">
+            إدخال الرصيد الافتتاحي
+          </button>
+          <p *ngIf="openingBalanceSaved" class="mt-3 text-sm" role="status">تم حفظ الرصيد الافتتاحي للخزنة.</p>
         </div>
       
         <!-- إجمالي الإيرادات -->
@@ -120,5 +125,20 @@
   ></app-list>
 </div>
 
+<p-dialog header="إدخال الرصيد الافتتاحي للخزنة" [(visible)]="showOpeningBalance"
+  [modal]="true" [closable]="!savingOpeningBalance" [closeOnEscape]="!savingOpeningBalance"
+  [style]="{ width: '28rem', maxWidth: '95vw' }">
+  <form [formGroup]="openingBalanceForm" (ngSubmit)="saveOpeningBalance()" class="flex flex-col gap-4">
+    <p>أدخل النقدية اللي كانت موجودة في الخزنة عند بداية استخدام النظام. المبلغ بيتسجل مرة واحدة.</p>
+    <label class="flex flex-col gap-2">المبلغ (جنيه)
+      <input type="number" min="0" step="0.01" class="rounded border px-3 py-2" formControlName="amount" />
+    </label>
+    <p *ngIf="openingBalanceError" role="alert" class="text-red-700">{{ openingBalanceError }}</p>
+    <div class="flex justify-center gap-3">
+      <button type="submit" class="submitBtn" [disabled]="openingBalanceForm.invalid || savingOpeningBalance">حفظ</button>
+      <button type="button" class="exitBtn" [disabled]="savingOpeningBalance" (click)="showOpeningBalance = false">إلغاء</button>
+    </div>
+  </form>
+</p-dialog>
 
 

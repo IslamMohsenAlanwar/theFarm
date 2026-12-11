@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { TransactionsService } from './transactions.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { ListColumn } from 'src/app/Shared/Models/list-columns';
@@ -27,16 +28,18 @@ export class TransactionsComponent {
   skipCount: number = 0;
   searchReset: boolean = false;
   farmId!: number;
+  hasWarehouse: boolean | null = null;
   warehouseAssetItemsOptions: { id: number; name: string }[] = [];
   barnsOptions: { id: number; name: string }[] = [];
   constructor(
     private transactionsService: TransactionsService,
     private wharehouseAssetService: WharehouseAssetsService,
-    private lookupService: LookupService
+    private lookupService: LookupService,
+    private router: Router,
   ) {}
   ngOnInit(): void {
     this.farmId = Number(localStorage.getItem('farmId'));
-    this.getPage();
+    if (this.farmId) this.getPage();
     this.createForm();
     this.intializeListCoulmns();
     this.getDrodowns();
@@ -45,9 +48,11 @@ export class TransactionsComponent {
     this.lookupService.getAssetItems().subscribe((data: any) => {
       this.warehouseAssetItemsOptions = data;
     });
-    this.lookupService.getBarnsByFarmId(this.farmId).subscribe((data: any) => {
-      this.barnsOptions = data || [];
-    });
+    if (this.farmId) {
+      this.lookupService.getBarnsByFarmId(this.farmId).subscribe((data: any) => {
+        this.barnsOptions = data || [];
+      });
+    }
   }
   intializeListCoulmns() {
     this.columns = [
@@ -115,6 +120,13 @@ export class TransactionsComponent {
     this.form.reset();
     this.showForm = true;
   }
+  onEmptyStateAction(): void {
+    if (this.hasWarehouse) {
+      this.deposit();
+    } else {
+      this.router.navigate(['/warehouse-assets']);
+    }
+  }
   submitTransaction() {
     if (this.isDeposit) {
       this.transactionsService.deposit(this.form.value).subscribe((data) => {
@@ -135,14 +147,16 @@ export class TransactionsComponent {
     this.transactionsService
       .getTransactionsByFarm(this.farmId, this.maxResultCount, this.skipCount)
       .subscribe((response: any) => {
-        response.transactions.forEach((element: any) => {
+        this.hasWarehouse = response !== null;
+        const transactions = response?.transactions ?? [];
+        transactions.forEach((element: any) => {
           element.transactionType =
             element.transactionType == 'Withdraw'
               ? 'صرف من المخزن للعنبر'
               : 'إضافة من العنبر إلى المخزن';
         });
-        this.pageResult.items = response.transactions;
-        this.pageResult.records=response.totalCount
+        this.pageResult.items = transactions;
+        this.pageResult.records = response?.totalCount ?? 0;
       });
   }
 

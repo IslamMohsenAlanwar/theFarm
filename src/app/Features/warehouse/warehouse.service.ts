@@ -2,6 +2,20 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 
+export interface PurchaseLine {
+  itemId: number;
+  quantity: number;
+  pricePerKg: number;
+}
+
+interface PurchaseInput {
+  warehouseId: number;
+  traderId: number;
+  date: string | Date;
+  paidAmount: number;
+  items: PurchaseLine[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -20,7 +34,7 @@ export class WarehouseService {
     skipCount: number,
     searchText = ''
   ) {
-    return this.http.get(
+    return this.http.get<{ totalCount: number; items: { itemId: number; quantity: number }[] }>(
       this.baseUrl +
         `${wharehousId}/items?SkipCount=${skipCount}&MaxResultCount=${maxResultCount}&search=${searchText}`
     );
@@ -28,6 +42,18 @@ export class WarehouseService {
 
   createTransaction(body: any) {
     return this.http.post(this.baseUrl + 'transaction', body);
+  }
+
+  getLatestPurchase(warehouseId: number) {
+    return this.http.get<(PurchaseInput & { referenceId: number; date: string }) | null>(
+      this.baseUrl + `transaction/latest/${warehouseId}`,
+    );
+  }
+
+  updateLatestPurchase(referenceId: number, body: PurchaseInput) {
+    return this.http.put<void>(
+      this.baseUrl + `transaction/latest/${body.warehouseId}/${referenceId}`, body,
+    );
   }
 
   createOpeningBalance(body: any) {

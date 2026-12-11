@@ -1,8 +1,10 @@
-<h1>تسجيل بيانات بيع السبلة</h1>
+<h1>{{ editMode ? 'تعديل آخر بيع سبلة' : 'تسجيل بيانات بيع السبلة' }}</h1>
 
 <app-bread-crumb [pages]="pages"></app-bread-crumb>
 
-<form [formGroup]="form" class="card">
+<p *ngIf="formError" role="alert" class="text-red-700">{{ formError }}</p>
+<a *ngIf="editMode && !loaded && formError" routerLink="/warehouse/litter-sales">الرجوع لمبيعات السبلة</a>
+<form *ngIf="!editMode || loaded" [formGroup]="form" class="card">
   <div class="grid grid-cols-12 gap-3">
 
     <div class="2xl:col-span-4 xl:col-span-4 lg:col-span-4 col-span-12">
@@ -76,15 +78,16 @@
       type="button"
       class="submitBtn"
       (click)="save()"
-      [disabled]="form.invalid"
+      [disabled]="form.invalid || saving || showSuccessDialog"
     >
-      إضافة
+      {{ editMode ? 'حفظ' : 'إضافة' }}
     </button>
 
     <button
       type="button"
       class="exitBtn"
       (click)="backToList()"
+      [disabled]="saving"
     >
       إلغاء
     </button>

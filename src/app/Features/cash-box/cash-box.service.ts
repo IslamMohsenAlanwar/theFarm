@@ -43,6 +43,10 @@ export class CashBoxService {
     );
   }
 
+  addOpeningBalance(amount: number) {
+    return this.http.post<void>(this.baseUrl + '/opening-balance', { amount });
+  }
+
   createIncomeCash(body: any) {
     return this.http.post(
       this.baseUrl + `/income/other`,

@@ -19,13 +19,14 @@
       noDataMessage="يبدو أنك لم تقم بإضافة شئ بعد، ستظهر مبيعات البيض المضافة هنا... يمكنك البدء   "
       addButtonText="إضافة"
       nosearchBtnText="العودة إلى القائمة"
-      [withAction]="false"
+      [withAction]="role === userType.Employee"
+      [hasDelete]="false"
+      [useRowEditPermission]="true"
       [specificAction]="role==userType.Owner"
       specificActionLabel="سعر الطبق"
       (specificEvent)="openPriceForm($event)"
     ></app-list>
   </div>
-
 
   <p-dialog
   header=""

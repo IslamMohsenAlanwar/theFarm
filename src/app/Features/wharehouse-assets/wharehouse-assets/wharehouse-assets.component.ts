@@ -27,6 +27,7 @@ export class WharehouseAssetsComponent {
   skipCount: number = 0;
   searchReset: boolean = false;
   warehouseAsset: any = undefined;
+  warehouseLoaded = false;
   showAddWarehouseForm: boolean = false;
   warehouseForm!: FormGroup;
   farmId!: number;
@@ -107,8 +108,9 @@ export class WharehouseAssetsComponent {
         .getAssetWarehouseByFarm(this.farmId,this.maxResultCount,this.skipCount)
         .subscribe((data:any) => {
           this.warehouseAsset = data;
-          this.pageResult.items=data.items
-          this.pageResult.records=data.totalCount
+          this.warehouseLoaded = true;
+          this.pageResult.items = data?.items ?? [];
+          this.pageResult.records = data?.totalCount ?? 0;
         });
     
   }

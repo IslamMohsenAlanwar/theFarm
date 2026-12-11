@@ -96,10 +96,18 @@ export class EggProductionComponent {
       });
   }
   getPage() {
+    const skipCount = this.skipCount;
     this.eggProductionService
-      .getEggProudctionByFarm(this.farmId,this.maxResultCount,this.skipCount,this.form.value.cycleId)
+      .getEggProudctionByFarm(this.farmId, this.maxResultCount, skipCount, this.form.value.cycleId)
       .subscribe((response: any) => {
-        this.pageResult.items = response.eggRecords;
+        const groups = new Map<number, boolean>();
+        this.pageResult.items = response.eggRecords.map((row: { recordId: number }) => {
+          if (row.recordId == null) return row;
+          if (!groups.has(row.recordId)) {
+            groups.set(row.recordId, (skipCount + groups.size) % 2 === 0);
+          }
+          return { ...row, groupShaded: groups.get(row.recordId) };
+        });
         this.pageResult.records=response.totalCount
       });
   }
@@ -123,7 +131,9 @@ export class EggProductionComponent {
     this.router.navigate(['/warehouse/egg-production/add']);
   }
   edit(data: any) {
-    this.router.navigate(['/cycle/update/' + data.item.id]);
+    if (data.item.canEdit) {
+      this.router.navigate(['/warehouse/egg-production/edit', data.item.recordId]);
+    }
   }
   close() {
     this.showForm = false;

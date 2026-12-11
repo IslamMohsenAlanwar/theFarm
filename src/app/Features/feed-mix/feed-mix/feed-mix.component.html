@@ -14,7 +14,6 @@
       [pageResult]="pageResult"
       (pageChange)="onPageChanged($event)"
       (edit)="edit($event)"
-      (delete)="delete($event)"
       (add)="addNew()"
       [searchMode]="searchMode"
       (back)="resetSearch()"
@@ -22,21 +21,8 @@
       noDataMessage="يبدو أنك لم تقم بإضافة أي خلطة علف بعد، ستظهر الخلطات هنا... يمكنك البدء بإضافة أول خلطة علف"
       addButtonText="إضافة خلطة علف"
       nosearchBtnText="العودة إلى خلطات العلف"
-      [hasEdit]="false"
+      [hasDelete]="false"
+      [useRowEditPermission]="true"
     ></app-list>
   </div>
-  
-  <app-confirmation-delete-dialog
-    message="هل أنت متأكد أنك تريد حذف خلطة العلف؟ سيتم حذفها نهائيًا من قائمة خلطات العلف"
-    [visible]="showConfirmDeleteDialog"
-    (onSubmitEvent)="submitDelete()"
-    (exit)="close()"
-  ></app-confirmation-delete-dialog>
-  
-  <app-success-dialog
-    [visible]="showSuccessDialog"
-    (onSubmitEvent)="backToList()"
-    [message]="successMesg"
-    btnText="عرض خلطات العلف"
-  ></app-success-dialog>
   

@@ -88,7 +88,7 @@ export class LitterSalesComponent {
 
   getPage(): void {
     this.litterSalesService
-      .getLitterSales(this.maxResultCount, this.skipCount)
+      .getLitterSales(this.maxResultCount, this.skipCount, Number(localStorage.getItem('farmId')))
       .subscribe((response: any) => {
         this.pageResult.items = response.sales || [];
         this.pageResult.records = response.totalCount || 0;
@@ -110,5 +110,9 @@ export class LitterSalesComponent {
 
   addNew(): void {
     this.router.navigate(['/warehouse/litter-sales/add']);
+  }
+
+  edit(data: { item: { id: number; canEdit: boolean } }): void {
+    if (data.item.canEdit) this.router.navigate(['/warehouse/litter-sales/edit', data.item.id]);
   }
 }

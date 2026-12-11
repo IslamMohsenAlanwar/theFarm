@@ -9,10 +9,11 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { AdvancesComponent } from './advances/advances.component';
 import { VacationsComponent } from './vacations/vacations.component';
 import { DialogModule } from "primeng/dialog";
+import { DeductionsComponent } from './deductions/deductions.component';
 
 
 @NgModule({
-  declarations: [WorkersFormComponent,WorkersListComponent, AdvancesComponent, VacationsComponent],
+  declarations: [WorkersFormComponent,WorkersListComponent, AdvancesComponent, VacationsComponent, DeductionsComponent],
   imports: [
     CommonModule,
     WorkersRoutingModule,

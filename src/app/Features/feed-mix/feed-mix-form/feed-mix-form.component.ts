@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, distinctUntilChanged, EMPTY, expand, finalize, map, Observable, reduce, switchMap } from 'rxjs';
 import {
   FormGroup,
   FormBuilder,
@@ -10,6 +12,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { LookupService } from 'src/app/Shared/Services/lookup.service';
 import { FeedMixService } from '../feed-mix.service';
 import { ItemsService } from 'src/app/Shared/Services/items.service';
+import { WarehouseService } from '../../warehouse/warehouse.service';
 
 @Component({
   selector: 'app-feed-mix-form',
@@ -24,11 +27,20 @@ export class FeedMixFormComponent {
 
   form!: FormGroup;
   editMode = false;
+  mixId = 0;
+  editReady = false;
+  saving = false;
+  formError = '';
+  private originalType?: { id: number; name: string };
+  private originalItems: { id: number; name: string }[] = [];
+  originalQuantities = new Map<number, number>();
 
   feedTypeOptions: { id: number; name: string }[] = [];
   warehouseOptions: { id: number; name: string }[] = [];
   itemOptions: { id: number; name: string }[] = [];
   selectedItems: any[] = [];
+  stockByItem = new Map<number, number>();
+  stockStatus: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
   farmId: any;
   successMesg = '';
   showSuccessDialog = false;
@@ -41,34 +53,39 @@ export class FeedMixFormComponent {
     private feedMixService: FeedMixService,
     private lookupService: LookupService,
     private activatedRoute: ActivatedRoute,
-    private itemService: ItemsService
+    private itemService: ItemsService,
+    private warehouseService: WarehouseService,
+    private destroyRef: DestroyRef,
   ) {}
 
   ngOnInit(): void {
     this.farmId = Number(localStorage.getItem('farmId'));
-    const id = this.activatedRoute.snapshot.params['id'];
-    if (id) {
-      this.getById(id);
-      this.editMode = true;
+    this.mixId = Number(this.activatedRoute.snapshot.paramMap.get('id'));
+    this.editMode = this.mixId > 0;
+    this.createForm();
+    this.watchWarehouseStock();
+    if (this.editMode) {
       this.pages = [
         { name: 'خلطات العلف', route: '/feed-mix' },
         { name: 'تعديل خلطة علف' },
       ];
+      this.getById();
     }
-
     this.loadDropdowns();
-    this.createForm();
   }
 
   loadDropdowns() {
     this.lookupService.getFeedTypes().subscribe((res: any) => {
       this.feedTypeOptions = res.feedTypes || [];
+      this.includeOriginalOptions();
     });
-    this.lookupService
+    if (!this.editMode) this.lookupService
       .getWarehouseByFarmId(this.farmId)
       .subscribe((res: any) => {
-              this.warehouseOptions =res? [{...res}]:[];
-
+        this.warehouseOptions = res ? [res] : [];
+        if (res && !this.form.get('warehouseId')?.value) {
+          this.form.get('warehouseId')?.setValue(res.id);
+        }
       });
     //need lookup
     this.itemService
@@ -78,27 +95,56 @@ export class FeedMixFormComponent {
           res.items.map((item: any) => {
             return { name: item.name, id: item.id };
           }) || [];
+        this.includeOriginalOptions();
       });
+  }
+
+  private watchWarehouseStock(): void {
+    const pageSize = 100;
+    this.form.controls['warehouseId'].valueChanges.pipe(
+      distinctUntilChanged(),
+      switchMap((warehouseId: number | null) => {
+        this.stockByItem = new Map();
+        this.stockStatus = warehouseId ? 'loading' : 'idle';
+        if (!warehouseId) return EMPTY;
+
+        const loadPage = (offset: number) => this.warehouseService
+          .getWarehouseItem(warehouseId, pageSize, offset)
+          .pipe(map(page => ({ ...page, nextOffset: offset + page.items.length })));
+
+        return loadPage(0).pipe(
+          expand(page => page.items.length && page.nextOffset < page.totalCount
+            ? loadPage(page.nextOffset)
+            : EMPTY),
+          reduce((stock, page) => {
+            for (const item of page.items) stock.set(item.itemId, item.quantity);
+            return stock;
+          }, new Map<number, number>()),
+          catchError(() => {
+            this.stockStatus = 'error';
+            return EMPTY;
+          }),
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(stock => {
+      this.stockByItem = stock;
+      this.stockStatus = 'ready';
+    });
   }
   createForm() {
     this.form = new FormGroup({
       id: new FormControl(),
       feedTypeId: new FormControl(null, Validators.required),
       warehouseId: new FormControl(null, Validators.required),
-      items: this.fb.array([
-        this.fb.group({
-          id: [0],
-          itemId: [],
-          quantity: [],
-        }),
-      ]),
+      items: this.fb.array([this.createItemGroup()]),
     });
   }
-  createItemGroup(): FormGroup {
+  createItemGroup(itemId: number | null = null, quantity: number | null = null): FormGroup {
     return this.fb.group({
       id: [0],
-      itemId: [null],
-      quantity: [null],
+      itemId: [itemId, Validators.required],
+      quantity: [quantity, [Validators.required, Validators.min(0.000001)]],
     });
   }
 
@@ -106,11 +152,33 @@ export class FeedMixFormComponent {
     return this.form.get('items') as FormArray;
   }
 
-  getById(id: any) {
-    // this.feedMixService.getById(id).subscribe((res: any) => {
-    //   this.form.patchValue(res);
-    //   this.selectedItems = res.items.map((i: any) => i.itemId);
-    // });
+  private includeOriginalOptions(): void {
+    if (this.originalType && !this.feedTypeOptions.some(option => option.id === this.originalType?.id)) {
+      this.feedTypeOptions = [...this.feedTypeOptions, this.originalType];
+    }
+    for (const item of this.originalItems) {
+      if (!this.itemOptions.some(option => option.id === item.id)) this.itemOptions.push(item);
+    }
+  }
+
+  private getById() {
+    this.feedMixService.getForEdit(this.mixId).subscribe({
+      next: mix => {
+        this.warehouseOptions = [mix.warehouse];
+        this.originalType = { id: mix.feedTypeId, name: mix.feedTypeName };
+        this.originalItems = mix.items.map(item => ({ id: item.itemId, name: item.itemName }));
+        this.originalQuantities = new Map(mix.items.map(item => [item.itemId, item.quantity]));
+        this.includeOriginalOptions();
+        this.form.patchValue({ feedTypeId: mix.feedTypeId, warehouseId: mix.warehouse.id });
+        this.items.clear();
+        this.selectedItems = mix.items.map(item => item.itemId);
+        for (const item of mix.items) this.items.push(this.createItemGroup(item.itemId, item.quantity));
+        if (!this.items.length) this.items.push(this.createItemGroup());
+        this.currentItemIndex = this.items.length - 1;
+        this.editReady = true;
+      },
+      error: error => { this.formError = error.error?.message || 'تعذر تحميل خلطة العلف.'; },
+    });
   }
 
   getAvailableItems(index: number) {
@@ -146,22 +214,24 @@ export class FeedMixFormComponent {
   }
 
   save() {
+    if (this.form.invalid || !this.items.length || this.saving || (this.editMode && !this.editReady)) return;
+    this.formError = '';
+    this.saving = true;
     const formValue = this.form.value;
-    formValue.items = formValue.items.map((item: any) => ({
-      ...item,
-      quantity: item.quantity !== null ? +item.quantity : null,
+    formValue.items = formValue.items.map((item: { itemId: number; quantity: number }) => ({
+      itemId: item.itemId,
+      quantity: Number(item.quantity),
     }));
-    if (this.editMode) {
-      // this.feedMixService.update(this.form.value).subscribe(() => {
-      //   this.successMesg = 'تم تعديل خلطة العلف بنجاح';
-      //   this.showSuccessDialog = true;
-      // });
-    } else {
-      this.feedMixService.create(this.form.value).subscribe(() => {
-        this.successMesg = 'تمت إضافة خلطة العلف بنجاح';
+    const request: Observable<unknown> = this.editMode
+      ? this.feedMixService.update(this.mixId, formValue)
+      : this.feedMixService.create(formValue);
+    request.pipe(finalize(() => { this.saving = false; })).subscribe({
+      next: () => {
+        this.successMesg = this.editMode ? 'تم تعديل خلطة العلف وتحديث المخزون.' : 'تمت إضافة خلطة العلف.';
         this.showSuccessDialog = true;
-      });
-    }
+      },
+      error: error => { this.formError = error.error?.message || 'تعذر حفظ خلطة العلف.'; },
+    });
   }
 
   restrictNegative(event: KeyboardEvent) {

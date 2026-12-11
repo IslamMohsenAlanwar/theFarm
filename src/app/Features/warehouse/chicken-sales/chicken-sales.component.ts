@@ -93,7 +93,7 @@ export class ChickenSalesComponent {
   }
   getPage() {
     this.chickenSalesService
-      .getChickenSales(this.maxResultCount,this.skipCount)
+      .getChickenSales(this.maxResultCount,this.skipCount,this.farmId)
       .subscribe((response: any) => {
         this.pageResult.items = response.sales;
         this.pageResult.records=response.totalCount
@@ -117,6 +117,10 @@ export class ChickenSalesComponent {
 
   addNew() {
     this.router.navigate(['/warehouse/chicken-sales/add']);
+  }
+
+  edit(data: { item: { id: number; canEdit: boolean } }) {
+    if (data.item.canEdit) this.router.navigate(['/warehouse/chicken-sales/edit', data.item.id]);
   }
 
   close() {

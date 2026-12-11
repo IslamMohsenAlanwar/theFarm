@@ -1,7 +1,11 @@
-<h1>تسجيل بيانات إنتاج البيض</h1>
+<h1>{{ editMode ? 'تعديل إنتاج البيض' : 'تسجيل بيانات إنتاج البيض' }}</h1>
 <app-bread-crumb [pages]="pages"></app-bread-crumb>
 
-<form [formGroup]="form" class="card">
+<p *ngIf="loading" role="status">جاري تحميل سجل الإنتاج…</p>
+<p *ngIf="formError" role="alert" class="text-red-700">{{ formError }}</p>
+<a *ngIf="editMode && !loading && !editReady" routerLink="/warehouse/egg-production">الرجوع لإنتاج البيض</a>
+
+<form *ngIf="!editMode || editReady" [formGroup]="form" class="card">
   <div class="grid grid-cols-12 gap-3">
     <div class="2xl:col-span-6 xl:col-span-6 lg:col-span-6 col-span-12">
       <app-dropdown
@@ -63,7 +67,7 @@
             <!-- عدد الأطباق -->
             <td class="lg:w-[200px] w-fit">
               <app-input
-                type="number"
+                inputType="number"
                 placeholder="ادخل عدد الأطباق"
                 formControlName="cartonsCount"
                 (keydown)="restrictNagtive($event)"
@@ -75,10 +79,11 @@
       
             <!-- أزرار إضافة/حذف -->
             <td>
-              <button (click)="deleteDetailRow(i)" class="add">
+              <button type="button" (click)="deleteDetailRow(i)" class="add" [disabled]="Details.length <= 1">
                 <i class="pi pi-minus"></i>
               </button>
               <button
+                type="button"
                 (click)="addDetailRow()"
                 class="add flex items-center"
                 [disabled]="
@@ -96,11 +101,15 @@
 
   </div>
 
+  <label *ngIf="editMode" class="mt-4 flex max-w-md flex-col gap-2">
+    ملاحظات
+    <textarea class="rounded border px-3 py-2" formControlName="notes" rows="2"></textarea>
+  </label>
   <div class="flex justify-end gap-4 mt-5">
-    <button class="submitBtn" (click)="save()" [disabled]="form.invalid">
+    <button type="button" class="submitBtn" (click)="save()" [disabled]="form.invalid || saving || showSuccessDialog">
       {{ editMode ? "حفظ" : "إضافة" }}
     </button>
-    <button class="exitBtn" (click)="backToList()">إلغاء</button>
+    <button type="button" class="exitBtn" (click)="backToList()" [disabled]="saving">إلغاء</button>
   </div>
 </form>
 

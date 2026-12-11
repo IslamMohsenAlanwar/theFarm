@@ -6,9 +6,10 @@ import {
   FormBuilder,
   FormArray,
 } from '@angular/forms';
-import { WarehouseService } from '../warehouse.service';
+import { PurchaseLine, WarehouseService } from '../warehouse.service';
 import { Router } from '@angular/router';
 import { LookupService } from 'src/app/Shared/Services/lookup.service';
+import { finalize, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-incoming-stock',
@@ -22,6 +23,11 @@ export class IncomingStockComponent {
   ];
   form!: FormGroup;
   editMode: boolean = false;
+  referenceId = 0;
+  originalDate = '';
+  loading = false;
+  saving = false;
+  formMessage = '';
   roomOptions: { id: number; name: string }[] = [];
   traderOptions: { id: number; name: string }[] = [];
   successMesg: string = '';
@@ -40,8 +46,8 @@ export class IncomingStockComponent {
   ) { }
   ngOnInit(): void {
     this.farmId = Number(localStorage.getItem('farmId'));
-    this.getDropdowns();
     this.createForm();
+    this.getDropdowns();
   }
 
   getDropdowns() {
@@ -60,6 +66,8 @@ export class IncomingStockComponent {
       .getWarehouseByFarmId(this.farmId)
       .subscribe((res: any) => {
         this.warehouseOptions = res ? [{ ...res }] : [];
+        if (res && !this.form.controls['warehouseId'].value)
+          this.form.controls['warehouseId'].setValue(res.id);
       });
   }
   createForm() {
@@ -67,16 +75,9 @@ export class IncomingStockComponent {
       id: new FormControl(),
       warehouseId: new FormControl(null, Validators.required),
       traderId: new FormControl(null, Validators.required),
-      paidAmount: new FormControl(null, Validators.required),
+      paidAmount: new FormControl(null, [Validators.required, Validators.min(0)]),
       date: new FormControl(new Date(Date.now()), Validators.required),
-      Items: this.fb.array([
-        this.fb.group({
-          id: [0],
-          quantity: [],
-          itemId: [],
-          pricePerKg: [],
-        }),
-      ]),
+      Items: this.fb.array([this.createLine()]),
     });
   }
   get Items() {
@@ -95,15 +96,46 @@ export class IncomingStockComponent {
   }
 
   addRow() {
-    this.Items.push(
-      this.fb.group({
-        id: [0],
-        itemId: [],
-        quantity: [],
-        pricePerKg: [],
-      }),
-    );
+    this.Items.push(this.createLine());
     this.currentItemIndex++;
+  }
+
+  private createLine(line?: PurchaseLine) {
+    return this.fb.group({
+      itemId: [line?.itemId ?? null, Validators.required],
+      quantity: [line?.quantity ?? null, [Validators.required, Validators.min(0.000001)]],
+      pricePerKg: [line?.pricePerKg ?? null, [Validators.required, Validators.min(0)]],
+    });
+  }
+
+  loadLatestPurchase(): void {
+    const warehouseId = this.form.controls['warehouseId'].value;
+    if (!warehouseId || this.loading || this.saving) return;
+    this.formMessage = '';
+    this.loading = true;
+    this.warehouseService.getLatestPurchase(warehouseId)
+      .pipe(finalize(() => { this.loading = false; }))
+      .subscribe({
+        next: purchase => {
+          if (!purchase) {
+            this.formMessage = 'مفيش توريدات مسجلة للمخزن ده.';
+            return;
+          }
+          this.editMode = true;
+          this.referenceId = purchase.referenceId;
+          this.originalDate = purchase.date;
+          this.form.patchValue({
+            warehouseId: purchase.warehouseId, traderId: purchase.traderId,
+            paidAmount: purchase.paidAmount, date: new Date(purchase.date),
+          });
+          this.form.controls['date'].markAsPristine();
+          this.Items.clear();
+          this.selectedItems = purchase.items.map(line => line.itemId);
+          for (const line of purchase.items) this.Items.push(this.createLine(line));
+          this.currentItemIndex = this.Items.length - 1;
+        },
+        error: error => { this.formMessage = error.error?.message || 'تعذر تحميل آخر توريد.'; },
+      });
   }
   deleteRow(rowId: number): void {
     this.Items.removeAt(rowId);
@@ -138,12 +170,27 @@ export class IncomingStockComponent {
     }
   }
   save() {
-    this.warehouseService
-      .createTransaction(this.form.value)
-      .subscribe((response: any) => {
-        this.successMesg = 'تم تسجيل التوريد وتحديث المخزن بنجاح';
+    if (this.form.invalid || !this.Items.length || this.saving || this.loading) return;
+    this.formMessage = '';
+    this.saving = true;
+    const { Items, ...header } = this.form.value;
+    const body = {
+      ...header, items: Items,
+      date: this.editMode && this.form.controls['date'].pristine ? this.originalDate : header.date,
+    };
+    const request: Observable<unknown> = this.editMode
+      ? this.warehouseService.updateLatestPurchase(this.referenceId, body)
+      : this.warehouseService.createTransaction(body);
+    request.pipe(finalize(() => { this.saving = false; })).subscribe({
+      next: () => {
+        this.successMesg = this.editMode ? 'تم تعديل آخر توريد وتحديث الحسابات.' : 'تم تسجيل التوريد وتحديث المخزن.';
         this.showSuccessDialog = true;
-      });
+      },
+      error: error => {
+        this.formMessage = error.error?.message || (typeof error.error === 'string' && error.status === 400
+          ? error.error : 'تعذر حفظ التوريد.');
+      },
+    });
   }
   backToList() {
     this.router.navigate(['warehouse/items-medicine']);

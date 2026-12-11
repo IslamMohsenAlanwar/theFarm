@@ -125,7 +125,7 @@ export class CashBoxListComponent {
       .subscribe((response: any) => {
         this.expenseCategoryOptions = (response || [])
           .filter((item: any) =>
-            [5, 7, 8].includes(item.id)
+            [5, 7, 8, 10].includes(item.id)
           )
           .map((item: any) => ({
             id: item.id,

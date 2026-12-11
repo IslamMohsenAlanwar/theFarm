@@ -1,7 +1,9 @@
-<h1>تسجيل بيانات مبيعات الفراخ</h1>
+<h1>{{ editMode ? 'تعديل آخر بيع فراخ' : 'تسجيل بيانات مبيعات الفراخ' }}</h1>
 <app-bread-crumb [pages]="pages"></app-bread-crumb>
 
-<form [formGroup]="form" class="card">
+<p *ngIf="formError" role="alert" class="text-red-700">{{ formError }}</p>
+<a *ngIf="editMode && !loaded && formError" routerLink="/warehouse/chicken-sales">الرجوع لمبيعات الفراخ</a>
+<form *ngIf="!editMode || loaded" [formGroup]="form" class="card">
   <div class="grid grid-cols-12 gap-3">
     <!-- <div class="2xl:col-span-4 xl:col-span-4 lg:col-span-4 col-span-12">
       <app-dropdown
@@ -20,6 +22,16 @@
           placeholder="اختر الدورة"
         >
         </app-dropdown>
+        <div class="mt-1 text-sm" aria-live="polite" [ngSwitch]="stockStatus">
+          <ng-container *ngSwitchCase="'ready'">
+            <p>المتاح للبيع: {{ stock?.available | number }} فرخة</p>
+            <p *ngIf="editMode && stock?.maximumSaleQuantity !== stock?.available">
+              أقصى عدد للبيعة دي: {{ stock?.maximumSaleQuantity | number }} فرخة، شامل العدد المسجل فيها
+            </p>
+          </ng-container>
+          <p *ngSwitchCase="'loading'">جاري تحميل العدد المتاح…</p>
+          <p *ngSwitchCase="'error'">{{ stockError }}</p>
+        </div>
       </div>
     <div class="2xl:col-span-4 xl:col-span-4 lg:col-span-4 col-span-12">
         <app-dropdown
@@ -76,10 +88,10 @@
   </div>
 
   <div class="flex justify-end gap-4 mt-5">
-    <button class="submitBtn" (click)="save()" [disabled]="form.invalid">
+    <button type="button" class="submitBtn" (click)="save()" [disabled]="form.invalid || saving || showSuccessDialog">
       {{ editMode ? "حفظ" : "إضافة" }}
     </button>
-    <button class="exitBtn" (click)="backToList()">إلغاء</button>
+    <button type="button" class="exitBtn" (click)="backToList()" [disabled]="saving">إلغاء</button>
   </div>
 </form>
 

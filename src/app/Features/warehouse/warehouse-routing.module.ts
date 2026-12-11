@@ -39,6 +39,10 @@ const routes: Routes = [
     component: EggSalesFormComponent,
   },
   {
+    path: 'egg-sales/edit/:id',
+    component: EggSalesFormComponent,
+  },
+  {
     path: 'chicken-sales',
     component: ChickenSalesComponent,
   },
@@ -51,6 +55,10 @@ const routes: Routes = [
     component: ChickenSalesFormComponent,
   },
   {
+    path: 'chicken-sales/edit/:id',
+    component: ChickenSalesFormComponent,
+  },
+  {
     path: 'egg-production',
     component: EggProductionComponent,
   },
@@ -59,11 +67,19 @@ const routes: Routes = [
     component: EggProductionFormComponent,
   },
   {
+    path: 'egg-production/edit/:id',
+    component: EggProductionFormComponent,
+  },
+  {
     path: 'litter-sales',
     component: LitterSalesComponent,
   },
   {
     path: 'litter-sales/add',
+    component: LitterSalesFormComponent,
+  },
+  {
+    path: 'litter-sales/edit/:id',
     component: LitterSalesFormComponent,
   },
 ];

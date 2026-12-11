@@ -1,6 +1,7 @@
 import { LookupService } from 'src/app/Shared/Services/lookup.service';
 import { Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { Router } from '@angular/router';
 import { ListColumn } from 'src/app/Shared/Models/list-columns';
 import { PageResult } from 'src/app/Shared/Models/page-result';
@@ -27,6 +28,13 @@ export class CashboxReportComponent implements OnInit {
   searchReset: boolean = false;
   form!: FormGroup;
   report: any;
+  showOpeningBalance = false;
+  savingOpeningBalance = false;
+  openingBalanceError = '';
+  openingBalanceSaved = false;
+  readonly openingBalanceForm = new FormGroup({
+    amount: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
+  });
   categoryOptions: { id: number; name: string }[] = [];
   typesOptions: { id: number; name: string }[] = [];
   pages: any = [{ name: 'الخزنة', route: '/cash-box' }, { name: 'التقرير' }];
@@ -150,6 +158,33 @@ export class CashboxReportComponent implements OnInit {
         this.pageResult.items = response.transactions;
         this.pageResult.records = response.totalCount;
         this.report = response;
+      });
+  }
+
+  openOpeningBalance(): void {
+    this.openingBalanceForm.reset();
+    this.openingBalanceError = '';
+    this.showOpeningBalance = true;
+  }
+
+  saveOpeningBalance(): void {
+    const { amount } = this.openingBalanceForm.getRawValue();
+    if (this.openingBalanceForm.invalid || this.savingOpeningBalance || amount === null) return;
+
+    this.savingOpeningBalance = true;
+    this.openingBalanceError = '';
+    this.cashBoxService.addOpeningBalance(amount)
+      .pipe(finalize(() => { this.savingOpeningBalance = false; }))
+      .subscribe({
+        next: () => {
+          this.showOpeningBalance = false;
+          this.openingBalanceSaved = true;
+          this.getPage();
+        },
+        error: error => {
+          this.openingBalanceError = error.error?.message || 'تعذر حفظ الرصيد الافتتاحي.';
+          if (error.status === 409) this.getPage();
+        },
       });
   }
   onPageChanged(event: any) {

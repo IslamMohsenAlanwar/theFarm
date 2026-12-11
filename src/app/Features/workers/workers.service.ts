@@ -2,6 +2,21 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 
+export interface WorkerDeductionInput {
+  type: number;
+  date: string;
+  month: number;
+  year: number;
+  amount: number;
+  notes: string;
+}
+
+interface WorkerDeductionPage {
+  workerName: string;
+  totalCount: number;
+  items: (WorkerDeductionInput & { id: number; applied: boolean })[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -44,6 +59,16 @@ export class WorkersService {
     return this.http.get(this.baseUrl + `/barn-workers`);
   }
   createSalary(body: any) {
-    return this.http.post(this.baseUrl + `/salary`, body);
+    return this.http.post<{ netSalary: number; totalDeductions: number }>(
+      this.baseUrl + '/salary', body
+    );
+  }
+  getDeductions(workerId: number, skipCount: number, maxResultCount: number) {
+    return this.http.get<WorkerDeductionPage>(this.baseUrl + `/${workerId}/deductions`, {
+      params: { skipCount, maxResultCount },
+    });
+  }
+  createDeduction(workerId: number, body: WorkerDeductionInput) {
+    return this.http.post<void>(this.baseUrl + `/${workerId}/deductions`, body);
   }
 }

@@ -14,10 +14,25 @@ export class LitterSalesService {
     return this.http.post(this.baseUrl, body);
   }
 
-  getLitterSales(maxResultCount: number, skipCount: number) {
+  getLitterSales(maxResultCount: number, skipCount: number, farmId?: number) {
     return this.http.get(
       this.baseUrl +
-        `?SkipCount=${skipCount}&MaxResultCount=${maxResultCount}`,
+        `?SkipCount=${skipCount}&MaxResultCount=${maxResultCount}` +
+        (farmId ? `&farmId=${farmId}` : ''),
     );
+  }
+
+  getSaleForEdit(id: number) {
+    return this.http.get<{
+      cycleId: number; farmId: number; cycleName: string; traderId: number; date: string;
+      quantity: number; unitPrice: number; paidAmount: number; notes: string | null;
+    }>(this.baseUrl + `/${id}/edit`);
+  }
+
+  updateSale(id: number, body: {
+    cycleId: number; traderId: number; date: string | Date; quantity: number;
+    unitPrice: number; paidAmount: number; notes: string | null;
+  }) {
+    return this.http.put<void>(this.baseUrl + `/${id}`, body);
   }
 }

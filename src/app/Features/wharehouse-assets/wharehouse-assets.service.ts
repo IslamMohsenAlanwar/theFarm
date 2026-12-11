@@ -1,4 +1,5 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { EMPTY_ON_NOT_FOUND_MESSAGE } from 'src/app/Core/interceptor/http-requests.interceptor';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 
@@ -12,7 +13,9 @@ export class WharehouseAssetsService {
     return this.http.post(this.baseUrl + '/create', body);
   }
   getAssetWarehouseByFarm(farmId: number,maxResultCount:number,skipCount:number) {
-    return this.http.get(this.baseUrl + `/${farmId}?skip=${skipCount}&take=${maxResultCount}`);
+    return this.http.get(this.baseUrl + `/${farmId}?skip=${skipCount}&take=${maxResultCount}`, {
+      context: new HttpContext().set(EMPTY_ON_NOT_FOUND_MESSAGE, 'Asset warehouse not found.'),
+    });
   }
   createAsset(body: any) {
     return this.http.post(this.baseUrl + '/add', body,{ responseType: 'text' });

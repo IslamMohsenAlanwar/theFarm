@@ -2,7 +2,7 @@
   <div class="flex justify-between items-center">
     <h1>عمليات مخزن الأصول</h1>
 
-    <div class="flex gap-3" *ngIf="pageResult.items?.length! > 0">
+    <div class="flex gap-3" *ngIf="hasWarehouse && pageResult.items?.length! > 0">
       <button class="submitBtn" (click)="withdraw()">صرف من المخزن</button>
       <button class="submitBtn" (click)="deposit()">إضافة إلى المخزن</button>
 
@@ -10,23 +10,27 @@
   </div>
 
   <app-list
+    *ngIf="hasWarehouse !== null"
     [listColumns]="columns"
     [pageResult]="pageResult"
     (pageChange)="onPageChanged($event)"
-    [searchMode]="searchMode"
+    [searchMode]="hasWarehouse && searchMode"
     (back)="resetSearch()"
     noDataImg="nodepartments.svg"
     [noDataMessage]="
-      'يبدو أنك لم تقم بإضافة عمليات المخزن بعد، يمكنك البدء بإضافة عمليات المخزن'
+      hasWarehouse
+        ? 'يبدو أنك لم تقم بإضافة عمليات المخزن بعد، يمكنك البدء بإضافة عمليات المخزن'
+        : 'لا يوجد مخزن أصول للمزرعة المختارة. أضف مخزن أصول عشان تبدأ تسجيل الحركات.'
     "
     nosearchBtnText="العودة إلى عمليات مخزن الأصول"
-    [hasSecondBtn]="true"
+    [hasSecondBtn]="hasWarehouse === true"
     secondButtonText="صرف من المخزن"
-    addButtonText="إضافة إلى المخزن"
+    [addButtonText]="hasWarehouse ? 'إضافة إلى المخزن' : 'إضافة مخزن أصل'"
     (secondBtnEvent)="withdraw()"
-    (add)="deposit()"
+    (add)="onEmptyStateAction()"
     [withAction]="false"
   ></app-list>
+  <p *ngIf="!farmId">اختار مزرعة لعرض عمليات مخزن الأصول.</p>
 </div>
 
 <p-dialog

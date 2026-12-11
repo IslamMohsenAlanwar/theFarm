@@ -30,7 +30,7 @@
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-entity let-i="rowIndex">
-      <tr [pReorderableRow]="i">
+      <tr [pReorderableRow]="i" [class.group-shaded]="shadeRowGroups && entity.groupShaded">
         <td
           *ngFor="let col of listColumns"
           class="'justify-center"
@@ -122,7 +122,7 @@
           <span *ngIf="hasView" (click)="onView(entity)">
             <i class="pi pi-eye cursor-pointer"></i>
           </span>
-          <span *ngIf="hasEdit" (click)="onEdit(entity, i)">
+          <span *ngIf="hasEdit && (!useRowEditPermission || entity.canEdit === true)" (click)="onEdit(entity, i)">
             <img
               class="cursor-pointer"
               src="assets/images/edit.svg"

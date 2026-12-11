@@ -12,6 +12,7 @@
       [pageResult]="pageResult"
       (pageChange)="onPageChanged($event)"
       (delete)="delete($event)"
+      (edit)="edit($event)"
       (add)="addNew()"
       [searchMode]="searchMode"
       (back)="resetSearch()"
@@ -19,7 +20,9 @@
       noDataMessage="يبدو أنك لم تقم بإضافة شئ بعد، ستظهر مبيعات الفراخ المضافة هنا... يمكنك البدء   "
       addButtonText="إضافة"
       nosearchBtnText="العودة إلى القائمة"
-      [withAction]="false"
+      [withAction]="true"
+      [hasDelete]="false"
+      [useRowEditPermission]="true"
     ></app-list>
   </div>
 

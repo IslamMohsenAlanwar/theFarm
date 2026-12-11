@@ -1,7 +1,9 @@
-<h1>تسجيل بيانات مبيعات البيض</h1>
+<h1>{{ editMode ? 'تعديل آخر بيع بيض' : 'تسجيل بيانات مبيعات البيض' }}</h1>
 <app-bread-crumb [pages]="pages"></app-bread-crumb>
 
-<form [formGroup]="form" class="card">
+<p *ngIf="formError" role="alert" class="text-red-700">{{ formError }}</p>
+<a *ngIf="editMode && !loaded && formError" routerLink="/warehouse/egg-sales">الرجوع لمبيعات البيض</a>
+<form *ngIf="!editMode || loaded" [formGroup]="form" class="card">
   <div class="grid grid-cols-12 gap-3">
     <div class="2xl:col-span-4 xl:col-span-4 lg:col-span-4 col-span-12">
       <app-dropdown
@@ -37,6 +39,17 @@
         placeholder="اختر نوع البيض"
       >
       </app-dropdown>
+      <div *ngIf="form.get('eggQuality')?.value" class="mt-1 text-sm" aria-live="polite" [ngSwitch]="stockStatus">
+        <ng-container *ngSwitchCase="'ready'">
+          <p>المتاح في المخزن: {{ stock?.available | number:'1.0-6' }} طبق</p>
+          <p *ngIf="editMode && stock?.maximumSaleQuantity !== stock?.available">
+            أقصى عدد للبيعة دي: {{ stock?.maximumSaleQuantity | number:'1.0-6' }} طبق، شامل العدد المسجل فيها
+          </p>
+        </ng-container>
+        <p *ngSwitchCase="'loading'">جاري تحميل رصيد المخزون…</p>
+        <p *ngSwitchCase="'error'">تعذر تحميل رصيد المخزون.</p>
+        <p *ngSwitchDefault>اختر المخزن لعرض الرصيد.</p>
+      </div>
     </div>
     <div class="2xl:col-span-4 xl:col-span-4 lg:col-span-4 col-span-12">
       <app-input
@@ -56,12 +69,16 @@
       </app-date-input>
     </div>
   </div>
+  <label *ngIf="editMode" class="mt-4 flex max-w-md flex-col gap-2">
+    ملاحظات
+    <textarea formControlName="notes" rows="2" class="rounded border px-3 py-2"></textarea>
+  </label>
 
   <div class="flex justify-end gap-4 mt-5">
-    <button class="submitBtn" (click)="save()" [disabled]="form.invalid">
+    <button type="button" class="submitBtn" (click)="save()" [disabled]="form.invalid || saving || showSuccessDialog">
       {{ editMode ? "حفظ" : "إضافة" }}
     </button>
-    <button class="exitBtn" (click)="backToList()">إلغاء</button>
+    <button type="button" class="exitBtn" (click)="backToList()" [disabled]="saving">إلغاء</button>
   </div>
 </form>
 

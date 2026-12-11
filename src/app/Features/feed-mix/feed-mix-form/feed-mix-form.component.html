@@ -1,7 +1,9 @@
-<h1>تسجيل خلطة العلف</h1>
+<h1>{{ editMode ? 'تعديل آخر خلطة علف' : 'تسجيل خلطة العلف' }}</h1>
 <app-bread-crumb [pages]="pages"></app-bread-crumb>
 
-<form [formGroup]="form" class="card">
+<p *ngIf="formError" role="alert" class="text-red-700">{{ formError }}</p>
+<a *ngIf="editMode && !editReady && formError" routerLink="/feed-mix">الرجوع لخلطات العلف</a>
+<form *ngIf="!editMode || editReady" [formGroup]="form" class="card">
   <div class="grid grid-cols-12 gap-3">
     <div class="2xl:col-span-6 xl:col-span-6 lg:col-span-6 col-span-12">
       <app-dropdown
@@ -16,6 +18,7 @@
         labelText="المخزن"
         formControlName="warehouseId"
         [options]="warehouseOptions"
+        [disabled]="editMode"
         placeholder="اختر المخزن"
       ></app-dropdown>
     </div>
@@ -45,6 +48,19 @@
                 [showLabel]="false"
                 [isRequired]="false"
               ></app-dropdown>
+              <p *ngIf="item.get('itemId')?.value as itemId" class="mt-1 text-sm" aria-live="polite">
+                <ng-container [ngSwitch]="stockStatus">
+                  <ng-container *ngSwitchCase="'ready'">
+                    الكمية في المخزن: {{ (stockByItem.get(itemId) ?? 0) | number:'1.0-3' }} كجم
+                    <span *ngIf="editMode && originalQuantities.has(itemId)" class="block">
+                      المتاح للخلطة دي: {{ ((stockByItem.get(itemId) ?? 0) + (originalQuantities.get(itemId) ?? 0)) | number:'1.0-3' }} كجم
+                    </span>
+                  </ng-container>
+                  <ng-container *ngSwitchCase="'loading'">جاري تحميل كمية المخزون…</ng-container>
+                  <ng-container *ngSwitchCase="'error'">تعذر تحميل كمية المخزون.</ng-container>
+                  <ng-container *ngSwitchDefault>اختر المخزن لعرض الكمية.</ng-container>
+                </ng-container>
+              </p>
             </td>
             <td class="lg:w-[220px] w-fit">
               <app-input
@@ -58,10 +74,11 @@
               ></app-input>
             </td>
             <td>
-              <button (click)="deleteRow(i)" class="add" [disabled]="items?.controls?.length!<2">
+              <button type="button" (click)="deleteRow(i)" class="add" [disabled]="items.length < 2">
                 <i class="pi pi-minus"></i>
               </button>
               <button
+                type="button"
                 (click)="addRow()"
                 class="add flex items-center"
                 [disabled]="
@@ -79,10 +96,10 @@
   </div>
 
   <div class="flex justify-end gap-4 mt-5">
-    <button class="submitBtn" (click)="save()" [disabled]="form.invalid">
+    <button type="button" class="submitBtn" (click)="save()" [disabled]="form.invalid || saving || showSuccessDialog">
       {{ editMode ? 'حفظ' : 'إضافة' }}
     </button>
-    <button class="exitBtn" (click)="backToList()">إلغاء</button>
+    <button type="button" class="exitBtn" (click)="backToList()" [disabled]="saving">إلغاء</button>
   </div>
 </form>
 

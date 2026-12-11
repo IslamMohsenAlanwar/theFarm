@@ -8,6 +8,7 @@
   </div>
 
   <app-list
+    *ngIf="warehouseLoaded"
     [listColumns]="columns"
     [pageResult]="pageResult"
     (pageChange)="onPageChanged($event)"
@@ -29,6 +30,7 @@
     [withAction]="false"
     
   ></app-list>
+  <p *ngIf="!farmId">اختار مزرعة لعرض مخزن الأصول.</p>
 </div>
 
 <p-dialog
